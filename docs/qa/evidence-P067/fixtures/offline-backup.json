@@ -1,0 +1,42 @@
+{
+  "app": "whenlast",
+  "schemaVersion": 1,
+  "exportedAt": "2026-11-01T08:00:00.000Z",
+  "items": [
+    {
+      "id": "item-offline-a",
+      "name": "离线甲",
+      "nameKey": "离线甲",
+      "createdAt": "2026-09-01T08:00:00.000Z",
+      "updatedAt": "2026-09-01T08:00:00.000Z"
+    },
+    {
+      "id": "item-offline-b",
+      "name": "离线乙",
+      "nameKey": "离线乙",
+      "createdAt": "2026-09-01T08:00:00.000Z",
+      "updatedAt": "2026-09-01T08:00:00.000Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "event-offline-a",
+      "itemId": "item-offline-a",
+      "occurredOn": "2026-10-01",
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "updatedAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "event-offline-b",
+      "itemId": "item-offline-b",
+      "occurredOn": "2026-10-01",
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "updatedAt": "2026-10-01T08:00:00.000Z"
+    }
+  ],
+  "settings": {
+    "id": "app",
+    "theme": "SYSTEM",
+    "language": "zh-CN"
+  }
+}

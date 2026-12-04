@@ -1,0 +1,35 @@
+{
+  "app": "whenlast",
+  "schemaVersion": 1,
+  "exportedAt": "2026-11-01T08:00:00.000Z",
+  "items": [
+    {
+      "id": "item-fixed-walk",
+      "name": "散步",
+      "nameKey": "散步",
+      "createdAt": "2026-09-01T08:00:00.000Z",
+      "updatedAt": "2026-09-01T08:00:00.000Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "event-fixed-1",
+      "itemId": "item-fixed-walk",
+      "occurredOn": "2026-10-01",
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "updatedAt": "2026-10-01T08:00:00.000Z"
+    },
+    {
+      "id": "event-fixed-2",
+      "itemId": "item-fixed-walk",
+      "occurredOn": "2026-10-20",
+      "createdAt": "2026-10-20T08:00:00.000Z",
+      "updatedAt": "2026-10-20T08:00:00.000Z"
+    }
+  ],
+  "settings": {
+    "id": "app",
+    "theme": "SYSTEM",
+    "language": "zh-CN"
+  }
+}

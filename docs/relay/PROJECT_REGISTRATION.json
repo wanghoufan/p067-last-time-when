@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "P067",
+  "project_root": "/Users/zzymima0000/Developer/coding/1.Active/067-ing-上次啥时候",
+  "workspace_folder": "067-ing-上次啥时候",
+  "governance": "preserve project AGENTS.md, existing ORCA roles, Human Gates and approval rules",
+  "delivery_policy": "RESPECT_EXISTING_PROJECT_MODE_DYNAMIC_CURRENT_OWNER",
+  "trigger": "转发",
+  "status": "REGISTERED",
+  "task_source": "docs/relay/CURRENT_TASK.md",
+  "receipts": "docs/relay/receipts/<task_id>.md",
+  "dispatch_mode": "COMPUTER_USE_GUI_ONLY",
+  "current_task_note": "EMPTY; no task is created or approved by project registration"
+}

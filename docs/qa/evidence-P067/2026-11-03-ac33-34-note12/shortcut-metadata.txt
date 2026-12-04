@@ -1,0 +1,23 @@
+# Xiaomi browser PWA shortcut metadata (dumpsys shortcut, base64 icon removed)
+# captured: 2026-11-03 (Asia/Shanghai)
+
+
+        PackageInfo:
+          IsShadow: false (installed)
+          Version: 202910300
+          Backup Allowed: true
+          Last package update time: 1792357751046
+
+        Shortcuts:
+          ShortcutInfo {id=上次啥时候, flags=0x8a [PinIc-fStr]
+            packageName=com.android.browser
+            activity=ComponentInfo{com.android.browser/com.android.browser.launch.SplashActivity}
+            shortLabel=上次啥时候, resId=0[null]
+            longLabel=null, resId=0[null]
+            disabledMessage=null, resId=0[null]
+            disabledReason=[Not disabled]
+            categories=null
+            persons=null
+            icon=null
+            rank=0, timestamp=1793681059889
+            intents=[Intent { act=miui.browser.webapps.pwa.ACTION_OPEN_PWA flg=0x800000 cmp=com.android.browser/.webapps.pwa.PWADispatcherActivity }/PersistableBundle[{JSON_VALUE={"backgroundColor":4294375418,"displayMode":3,"icon":"iVBORw0KGgoAAAANSUhEUgAAAIQAAACECAYAAABRRIOnAAAAAXNSR0IArs4c6QAAAARzQklUCAgI\nCHwIZIgAAB/DSURBVHic7X15lFzVeefvu+/Vq6reF7WkFi0JLQQJJCMBAotdArN4G2MmoNjOjAeS\nE885iZcZJ57NE3LGyZlsJ+OZMCfBk0zsJIRgJ9hOsA3KmDGMFxwTBEYCoX1BQltLvVR3Le/db/64\ny7uvunpTV3VXq+t3EFVd9eq9+9797rd/36Wf276TMR0wA0RgZhAITAwwgQhgZucw/Z6gjmOAiEFE\nYCYQsfqygQpg+4yYzXvoZw4wACLzmXqf/A30c2b93dThT2+cihigL8RgEBMkGOD4a9gB62NA+nPS\n38XvG6iE+HmZibff6OevJluAWTq/iYnHHjtNTIMgYmIwHALQVEusByBAJMEsHIpWRBHfEBocYlIk\nV7vB2FXPljvo//Rv3d8gQSSTYRoEoYkBUK9WZCiRoGQDa2Jw2JbmEIkzNTjEJHA5RPypIYaYKAyn\nNnOjFx8DQpAjbvR3UxAhYqIvXS6g/kHThSEGtf6hCcPcgBoEmVu7uGfSwBjYZ2o5tBHbAEhNPDn6\nRsxlyOodkymMFQmCUVkxYascamIgtf6ZGGQIBjxl9tTAxcNyCNbP34gXYkey68/YzI9WStnKlzGo\nKDJIyYEEiwIAEs4AEFsXmkkYlbHa997AuKAyK059Gi9MgpTG2iNAsiaeyqIcGE9kULzarbiwioum\nLk00aiTVv9UGpgdFDGw5g+XuRg9haRcss17YFc6TIAjFXgBpj9SURASCgNEFiSgmgoZ8qCO4yqgW\n3WQWrNX2AEBziKTvCCgjCLLGgqEqArHQti+U3sBJM7KB+gSzmkxXD2TBymdE2iLEWF+Fo0NorRSK\noqTWUK1UMOauNTMbqGfEIoQS4kN9Ku07tserTxSHYMtA9KvLYBSlMZEybeaAGMrZ2mSfz9drVh+K\n08eeYu1BRsw9zGfGx+Sb5U8uG9Ans+YDkm9nE67ZG4USrJ0unq8J9SL89VO5pnLsAGEolaPHI3he\n7a5ZS7jhA9dyLHd0MTN81sTARjbYmdempvlkTogB1nSKQkZbRwA/RSjkIwwNlJDOeDW4piKGUlGC\nBKGtI4DnEUZzIUZyIYK0N+9EJhnur30SbKfX4XaaKHwyPgZNCwwBEgxIgMXcehaIGFIyUoGHhx5Z\nhW33XYb2zgBHDg7hm08cxgs7TyIIvKqtWMN9CoUInd1p/OzH12Dr9iVoavaxb88Avvblg3j1pXPw\nA9KhnflEGFpsmOCYwBjTk5nhbbj8Y49CiDhOYX3kYk4DUIY7lIoSj3x6Pd734EpkmjwwA53dGdxw\n2xKcOJrDgTcHEaS9hGPmYkEEsJRIpTz863+3AbffswzpQKlZPUubsOXmxdi9qx+nTozA96vPnWYD\nakZ12gKEVSuJ1HuR0B/IiUJSrGDOBYiAUlFi+eoW3H5vL6JIcQsiICxJAIx771+OIBBgWR13OREw\nOhph3bs6cONtixGGElJznzCUyDb7uOf+5fA9Mc+Uyxhqrll7o7VuYTydIAgiaAtCrxA4Poi5HDgB\nUSTRu7wJQhCEgM2xEJ4aWWt7gK6eNMJQVo0gWDK6ejJW6RJCACB4gsCSsWx5M/zU/CUIdZOxy9u6\nvzUj8IHYlHKznuZaPBqR4QmyhMCSHRZnbkSZxNWYH3NNYXQnN++DAEFqBZmo4ryFG/

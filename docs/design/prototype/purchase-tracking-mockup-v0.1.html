@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>复购记录 + 花费统计 · 交互示意图 v0.1</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f7fa;
+    --page: #e9ebf2;
+    --surface: #ffffff;
+    --surface-2: #eef0f6;
+    --text: #222332;
+    --muted: #666a80;
+    --accent: #2F4A7E;
+    --accent-ink: #ffffff;
+    --border: #e0e0eb;
+    --danger: #ae3645;
+    --ok: #2c6b4f;
+    --ok-bg: #e8f3ec;
+    --warn-bg: #fdf0e3;
+    --warn: #8a5418;
+    --shadow: 0 12px 32px rgba(24, 24, 40, 0.16);
+    --radius: 8px;
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #11131b;
+    --page: #0b0d13;
+    --surface: #202330;
+    --surface-2: #2a2d3d;
+    --text: #f1f2fc;
+    --muted: #b9bad0;
+    --accent: #9AB4E8;
+    --accent-ink: #11131b;
+    --border: #383d4e;
+    --danger: #ff8a9a;
+    --ok: #8fd2ab;
+    --ok-bg: #1c2a24;
+    --warn-bg: #2e2519;
+    --warn: #e6b46f;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--page);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  h1, h2, h3, p { margin: 0; }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+
+  .page-head {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 26px 22px 6px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .page-title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .page-sub { margin-top: 4px; color: var(--muted); font-size: 14px; max-width: 760px; }
+  .page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .page-btn {
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .page-btn:hover { background: var(--surface-2); }
+  .page-btn.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  .hint-strip {
+    max-width: 1360px;
+    margin: 12px auto 0;
+    padding: 10px 14px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .hint-strip b { color: var(--text); }
+
+  .frames {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 18px 22px 8px;
+    display: grid;
+    grid-template-columns: repeat(3, 375px);
+    gap: 26px;
+    justify-content: center;
+    align-items: start;
+  }
+  @media (max-width: 1279px) {
+    .frames { grid-template-columns: repeat(auto-fit, minmax(340px, 375px)); }
+  }
+  .frame-wrap { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .frame-cap { color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .frame-cap b { color: var(--text); font-size: 14px; }
+
+  .phone {
+    position: relative;
+    width: 375px;
+    height: 780px;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .statusbar {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 18px 2px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .app-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 14px 84px;
+    scrollbar-width: thin;
+  }
+  .app-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .app-title { font-size: 23px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+  .tagline { margin-top: 2px; color: var(--muted); font-size: 12.5px; }
+  .icon-button {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 18px;
+  }
+
+  .search-input {
+    width: 100%;
+    min-height: 38px;
+    margin-bottom: 8px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+  }
+  .search-input::placeholder { color: var(--muted); opacity: 0.85; }
+
+  .item-list { display: flex; flex-direction: column; gap: 6px; }
+  .item {
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .item.is-due { border-left-color: var(--danger); }
+  .item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .item-name { font-size: 16px; font-weight: 700; line-height: 1.35; }
+  .item-name .emoji { margin-right: 4px; }
+  .item-sub {
+    margin-top: 1px;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip-ok { background: var(--ok-bg); color: var(--ok); }
+  .chip-due { background: var(--warn-bg); color: var(--warn); }
+  .chip-late { background: #fbe9ec; color: var(--danger); }
+  :root[data-theme='dark'] .chip-late { background: #332028; }
+  .item-actions { display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-secondary { background: transparent; border-color: var(--border); color: var(--text); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .item-actions .btn { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+  .add-button { width: 100%; margin-top: 8px; }
+
+  .stat-hero {
+    padding: 16px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    margin-bottom: 12px;
+  }
+  .stat-label { display: block; color: var(--muted); font-size: 13px; }
+  .stat-big {
+    display: block;
+    margin: 2px 0 2px;
+    color: var(--accent);
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-big small { font-size: 16px; font-weight: 700; letter-spacing: 0; }
+  .stat-hero-sub { color: var(--muted); font-size: 12.5px; }
+  .stat-section-title {
+    margin: 14px 0 6px;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .stat-list { display: flex; flex-direction: column; gap: 8px; }
+  .stat-row {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+  }
+  .stat-row:hover { background: var(--surface-2); }
+  .stat-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .stat-row-name { font-size: 15px; font-weight: 700; }
+  .stat-row-amount { font-size: 16px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stat-row-amount small { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .bar { height: 6px; margin: 6px 0 4px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+  .stat-row-sub { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .stat-note {
+    margin-top: 12px;
+    padding: 8px 10px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .tabbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    gap: 8px;
+    padding: 4px 10px 8px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .tab {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: 44px;
+    padding: 3px 8px;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .tab .ico { font-size: 17px; line-height: 1; }
+  .tab.is-active { background: var(--surface-2); color: var(--accent); font-weight: 800; }
+  .tab:hover { background: var(--surface-2); }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    align-items: flex-end;
+    background: rgba(10, 12, 20, 0.5);
+    animation: fade-in 120ms ease-out;
+  }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .sheet {
+    width: 100%;
+    max-height: 88%;
+    overflow-y: auto;
+    padding: 16px 16px 20px;
+    border-radius: 16px 16px 0 0;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    animation: sheet-in 160ms ease-out;
+  }
+  @keyframes sheet-in { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .sheet-title { font-size: 18px; font-weight: 800; }
+  .sheet-close {
+    width: 36px; height: 36px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+  }
+  .field { display: block; margin-bottom: 12px; }
+  .field-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .text-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 16px;
+  }
+  .money-wrap { position: relative; }
+  .money-wrap .sign {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .money-wrap .text-input { padding-left: 28px; font-size: 20px; font-weight: 700; }
+  .field-hint { margin-top: 4px; color: var(--muted); font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip-btn {
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .chip-btn.is-on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .form-actions { display: flex; gap: 8px; margin-top: 16px; }
+  .form-actions .btn { flex: 1 1 0; }
+
+  .detail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .mini-stat { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+  .mini-stat b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .mini-stat span { color: var(--muted); font-size: 11.5px; }
+  .price-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .price-row:last-child { border-bottom: 0; }
+  .price-date { flex: 0 0 66px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .price-bar { flex: 1 1 auto; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .price-bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+  .price-amount { flex: 0 0 58px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .price-amount.is-none { color: var(--muted); font-weight: 500; }
+
+  .toast-host { position: absolute; left: 0; right: 0; bottom: 76px; z-index: 40; display: flex; justify-content: center; pointer-events: none; }
+  .toast {
+    padding: 9px 14px;
+    border-radius: var(--radius);
+    background: #222332;
+    color: #fff;
+    box-shadow: var(--shadow);
+    font-size: 14px;
+    animation: fade-in 120ms ease-out;
+  }
+  :root[data-theme='dark'] .toast { background: var(--surface-2); color: var(--text); }
+
+  .notes {
+    max-width: 1360px;
+    margin: 10px auto 40px;
+    padding: 0 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 520px) {
+    .page-head { padding: 18px 14px 4px; }
+    .page-title { font-size: 19px; }
+    .hint-strip { margin: 10px 12px 0; }
+    .frames { grid-template-columns: 1fr; padding: 12px 8px 4px; gap: 20px; }
+    .frame-wrap { align-items: center; }
+    .frame-cap { text-align: center; max-width: 340px; }
+    .phone { width: 100%; max-width: 375px; height: 720px; }
+    .notes { grid-template-columns: 1fr; padding: 0 12px; }
+  }
+  .note-card {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .note-card h3 { margin-bottom: 6px; font-size: 14.5px; }
+  .note-card p, .note-card li { color: var(--muted); font-size: 13px; }
+  .note-card ul { margin: 0; padding-left: 18px; }
+  .note-card li { margin: 3px 0; }
+  .note-card b { color: var(--text); }
+  .formula {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <header class="page-head">
+    <div>
+      <h1 class="page-title">复购记录 + 花费统计 · 交互示意图 v0.1</h1>
+      <p class="page-sub">在「上次啥时候」里加一层：记价格、记下次买、看每项月均花费。下面三台手机都可以点，数据在三台之间是通的。</p>
+    </div>
+    <div class="page-actions">
+      <button class="page-btn" id="theme-toggle" type="button">深色预览</button>
+      <button class="page-btn" id="reset-demo" type="button">重置演示数据</button>
+    </div>
+  </header>
+
+  <p class="hint-strip"><b>建议先试这一下：</b>在①里给「咖啡豆」点「记一次」，金额填 <b>108</b>、下次买选「1 个月后」→ 保存，然后看①的卡片和③的月均数字一起变了。不填金额直接保存，也能看到「只记时间」的效果。</p>
+
+  <main class="frames">
+    <figure class="frame-wrap">
+      <figcaption class="frame-cap"><b>① 首页</b>　该买的排前面；上次价格、下次日期一眼看到</figcaption>
+      <div class="phone" data-phone="0"></div>
+    </figure>
+    <figure class="frame-wrap">
+      <figcaption class="frame-cap"><b>② 记一次</b>　金额选填；下次买选填，可按历史推荐</figcaption>
+      <div class="phone" data-phone="1"></div>
+    </figure>
+    <figure class="frame-wrap">
+      <figcaption class="frame-cap"><b>③ 统计 Tab</b>　每项月均 + 合计；点开看价格历史</figcaption>
+      <div class="phone" data-phone="2"></div>
+    </figure>
+  </main>
+
+  <section class="notes">
+    <div class="note-card">
+      <h3>月均怎么算（白话）</h3>
+      <p>把这几次花的钱加起来，除以它们覆盖的天数，再乘 30。</p>
+      <div class="formula">月均 ≈ 总花费 ÷ 覆盖天数 × 30<br />覆盖天数 = 第一次买 → 最后一次的「下次买」<br />（没填下次买，就按历史平均间隔往后推）</div>
+      <p style="margin-top:8px">例：咖啡豆 8/24、9/21、10/20 各买一次，共 ¥295，覆盖 87 天 → 约 ¥102/月。一个月记两次、三次都照样算得对。</p>
+    </div>
+    <div class="note-card">
+      <h3>几条不猜数的规则</h3>
+      <ul>
+        <li>金额留空 = 只记时间，卡片照常显示上次/下次，但<b>不进统计</b>。</li>
+        <li>一项只有 1 条带价记录且没填下次买 → 显示「再记一次就能估算」，不硬给数字。</li>
+        <li>「下次买」不填也能用：按历史平均间隔给个推荐日期，卡片上标成推算。</li>
+        <li>逾期未买 → 卡片置顶 + 红色「已过 N 天」，不推送通知（本地应用）。</li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h3>要你拍板的两件事</h3>
+      <ul>
+        <li><b>① 底栏变成三个（推荐）：</b>首页 · 统计 · 历史。统计放中间，钱的事一眼能找到。</li>
+        <li><b>② 首页按「该买了」置顶（推荐）：</b>逾期/快到的排前面，其余保持原顺序。</li>
+      </ul>
+      <p style="margin-top:6px">你点头后我按这个做：改数据结构 + 记录弹层加金额/下次买 + 新增统计页，然后真机验收。</p>
+    </div>
+  </section>
+
+<script>
+const TODAY = '2026-11-13';
+const DAY = 86400000;
+
+function initialItems() {
+  return [
+    {
+      id: 'coffee', name: '咖啡豆', emoji: '☕', records: [
+        { date: '2026-08-24', amount: 102, next: '2026-09-21' },
+        { date: '2026-09-21', amount: 95, next: '2026-10-20' },
+        { date: '2026-10-20', amount: 98, next: '2026-11-19' },
+      ],
+    },
+    {
+      id: 'milk', name: '牛奶', emoji: '🥛', records: [
+        { date: '2026-10-30', amount: 15.8, next: '2026-11-06' },
+        { date: '2026-11-06', amount: 15.8, next: '2026-11-16' },
+      ],
+    },
+    {
+      id: 'underwear', name: '内裤', emoji: '🩲', records: [
+        { date: '2026-05-20', amount: 69, next: '2026-08-18' },
+        { date: '2026-08-18', amount: 75, next: '2026-11-16' },
+      ],
+    },
+    {
+      id: 'sheets', name: '洗床单', emoji: '🧺', records: [
+        { date: '2026-11-01', amount: 0, next: null },
+      ],
+    },
+  ];
+}
+
+let items = initialItems();
+let addCounter = 0;
+
+const views = [
+  { screen: 'home', query: '', sheet: null },
+  { screen: 'home', query: '', sheet: { type: 'log', itemId: 'coffee', date: TODAY, amount: '', nextMode: null, customNext: '' } },
+  { screen: 'stats', query: '', sheet: null },
+];
+
+function parseDay(d) {
+  const [y, m, dd] = d.split('-').map(Number);
+  return Date.UTC(y, m - 1, dd);
+}
+function diffDays(from, to) {
+  return Math.round((parseDay(to) - parseDay(from)) / DAY);
+}
+function addDays(d, n) {
+  return new Date(parseDay(d) + n * DAY).toISOString().slice(0, 10);
+}
+function fmtDate(d) {
+  const [, m, dd] = d.split('-').map(Number);
+  return m + ' 月 ' + dd + ' 日';
+}
+function money(n) {
+  const v = Math.round(n * 100) / 100;
+  return '¥' + (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/, ''));
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function sortedRecords(item) {
+  return [...item.records].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function statsOf(item) {
+  const recs = sortedRecords(item);
+  const priced = recs.filter((r) => r.amount > 0);
+  const intervals = [];
+  for (let i = 1; i < recs.length; i += 1) intervals.push(diffDays(recs[i - 1].date, recs[i].date));
+  const avgInterval = intervals.length ? intervals.reduce((a, b) => a + b, 0) / intervals.length : null;
+  const avgPrice = priced.length ? priced.reduce((s, r) => s + r.amount, 0) / priced.length : null;
+  const last = recs.length ? recs[recs.length - 1] : null;
+  const next = last ? (last.next || (avgInterval ? addDays(last.date, Math.round(avgInterval)) : null)) : null;
+  const nextIsEstimate = Boolean(last && !last.next && next);
+  let total = null, spanDays = null, monthly = null;
+  if (priced.length) {
+    total = priced.reduce((s, r) => s + r.amount, 0);
+    if (next) {
+      spanDays = diffDays(priced[0].date, next);
+      if (spanDays > 0) monthly = (total / spanDays) * 30;
+    }
+  }
+  return { recs, priced, avgInterval, avgPrice, last, next, nextIsEstimate, total, spanDays, monthly };
+}
+
+function dueOf(next) {
+  if (!next) return null;
+  const d = diffDays(TODAY, next);
+  if (d < 0) return { cls: 'chip-late', text: '已过 ' + -d + ' 天' };
+  if (d === 0) return { cls: 'chip-due', text: '今天买' };
+  return { cls: d <= 3 ? 'chip-due' : 'chip-ok', text: '还有 ' + d + ' 天' };
+}
+
+function sortItems() {
+  return [...items].sort((a, b) => {
+    const da = dueOf(statsOf(a).next);
+    const db = dueOf(statsOf(b).next);
+    const lateA = da && da.cls === 'chip-late';
+    const lateB = db && db.cls === 'chip-late';
+    if (lateA !== lateB) return lateA ? -1 : 1;
+    return 0;
+  });
+}
+
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4l8 7.2V20a1 1 0 0 1-1 1h-4.6v-5.5H9.6V21H5a1 1 0 0 1-1-1Z"/></svg>',
+  stats: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V13M10 20V5M16 20v-9M22 20H2"/></svg>',
+  history: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="M12 7.5V12l3 1.8"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.9 5.9l1.4 1.4M16.7 16.7l1.4 1.4M18.1 5.9l-1.4 1.4M7.3 16.7l-1.4 1.4"/></svg>',
+};
+
+function headerHTML() {
+  return '<div class="app-header"><div><h1 class="app-title">上次啥时候</h1><p class="tagline">记住生活中的每一次</p></div>'
+    + '<button class="icon-button" data-act="settings" type="button" aria-label="设置">' + ICONS.gear + '</button></div>';
+}
+
+function homeBodyHTML(view) {
+  const needle = view.query.trim().toLowerCase();
+  const list = sortItems().filter((it) => !needle || it.name.toLowerCase().includes(needle));
+  const cards = list.map((item) => {
+    const s = statsOf(item);
+    const due = dueOf(s.next);
+    const loggedToday = item.records.some((r) => r.date === TODAY);
+    const lastText = s.last
+      ? (s.last.amount > 0 ? fmtDate(s.last.date) + ' · ' + money(s.last.amount) : fmtDate(s.last.date) + ' · 未记金额')
+      : '暂无记录';
+    const nextText = s.next
+      ? '下次 ' + fmtDate(s.next) + (s.nextIsEstimate ? '（按历史推算）' : '')
+      : '下次买：未设置';
+    return '<article class="item' + (due && due.cls === 'chip-late' ? ' is-due' : '') + '">'
+      + '<div class="item-head"><span class="item-name"><span class="emoji">' + item.emoji + '</span>' + esc(item.name) + '</span>'
+      + (due ? '<span class="chip ' + due.cls + '">' + due.text + '</span>' : '')
+      + '</div>'
+      + '<p class="item-sub">上次 ' + lastText + '</p>'
+      + '<p class="item-sub">' + nextText + '</p>'
+      + '<div class="item-actions">'
+      + '<button class="btn btn-primary" type="button" data-act="log" data-id="' + item.id + '"' + (loggedToday ? ' disabled' : '') + '>' + (loggedToday ? '今天已记' : '记一次') + '</button>'
+      + '<button class="btn btn-secondary" type="button" data-act="detail" data-id="' + item.id + '">详情</button>'
+      + '</div></article>';
+  }).join('');
+  return headerHTML()
+    + '<input class="search-input" type="search" placeholder="搜索事项" data-role="search" value="' + esc(view.query) + '" />'
+    + '<div class="item-list">' + (cards || '<p class="stat-note">没有匹配的事项</p>') + '</div>'
+    + '<button class="btn btn-primary add-button" type="button" data-act="add">＋ 添加事项</button>';
+}
+
+function statsBodyHTML() {
+  const rowsData = items.map((it) => ({ it, s: statsOf(it) }));
+  const counted = rowsData.filter((x) => x.s.monthly != null).sort((a, b) => b.s.monthly - a.s.monthly);
+  const noPrice = rowsData.filter((x) => x.s.priced.length === 0).map((x) => x.it.name);
+  const insufficient = rowsData.filter((x) => x.s.priced.length > 0 && x.s.monthly == null).map((x) => x.it.name);
+  const total = counted.reduce((sum, x) => sum + x.s.monthly, 0);
+  const maxMonthly = counted.length ? counted[0].s.monthly : 1;
+
+  const hero = '<div class="stat-hero"><span class="stat-label">每月平均花费</span>'
+    + '<strong class="stat-big">' + (counted.length ? money(total) : '—') + '<small> / 月</small></strong>'
+    + '<span class="stat-hero-sub">' + (counted.length ? counted.length + ' 项计入 · 按购买间隔折算成 30 天' : '还没有带金额的记录') + '</span></div>';
+
+  const rows = counted.map(({ it, s }) => {
+    const pct = Math.max(6, Math.round((s.monthly / maxMonthly) * 100));
+    const subBits = ['近 ' + s.priced.length + ' 次带价', '均价 ' + money(s.avgPrice)];
+    if (s.avgInterval != null) subBits.push('约 ' + Math.round(s.avgInterval) + ' 天一次');
+    return '<button class="stat-row" type="button" data-act="detail" data-id="' + it.id + '">'
+      + '<div class="stat-row-head"><span class="stat-row-name">' + it.emoji + ' ' + esc(it.name) + '</span>'
+      + '<span class="stat-row-amount">' + money(s.monthly) + '<small> / 月</small></span></div>'
+      + '<div class="bar"><i style="width:' + pct + '%"></i></div>'
+      + '<span class="stat-row-sub">' + subBits.join(' · ') + '</span></button>';
+  }).join('');
+
+  const notes = [];
+  if (noPrice.length) notes.push(noPrice.join('、') + ' 只记时间，不计入花费');
+  if (insufficient.length) notes.push(insufficient.join('、') + ' 还差一次记录才能估算');
+  const noteHTML = notes.length ? '<p class="stat-note">' + notes.join('<br />') + '</p>' : '';
+
+  return headerHTML()
+    + hero
+    + (counted.length ? '<div class="stat-section-title">每项每月平均</div><div class="stat-list">' + rows + '</div>' : '')
+    + noteHTML;
+}
+
+function historyBodyHTML() {
+  const all = [];
+  items.forEach((it) => it.records.forEach((r) => all.push({ it, r })));
+  all.sort((a, b) => b.r.date.localeCompare(a.r.date));
+  const rows = all.map(({ it, r }) => '<div class="price-row">'
+    + '<span class="price-date">' + r.date.slice(5).replace('-', '/') + '</span>'
+    + '<span style="flex:1 1 auto">' + it.emoji + ' ' + esc(it.name) + '</span>'
+    + '<span class="price-amount' + (r.amount > 0 ? '' : ' is-none') + '">' + (r.amount > 0 ? money(r.amount) : '未记金额') + '</span></div>').join('');
+  return headerHTML()
+    + '<div class="stat-section-title">全部记录（新到旧）</div>'
+    + '<div class="stat-list" style="gap:0;padding:0 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px">' + rows + '</div>';
+}
+
+function tabbarHTML(view) {
+  const tab = (key, label, icon) => '<button class="tab' + (view.screen === key ? ' is-active' : '') + '" type="button" data-act="tab" data-tab="' + key + '">'
+    + '<span class="ico">' + icon + '</span><span>' + label + '</span></button>';
+  return '<nav class="tabbar">' + tab('home', '首页', ICONS.home) + tab('stats', '统计', ICONS.stats) + tab('history', '历史', ICONS.history) + '</nav>';
+}
+
+function sheetHostHTML(view) {
+  const st = view.sheet;
+  if (!st) return '';
+  if (st.type === 'log') {
+    const item = items.find((x) => x.id === st.itemId);
+    if (!item) return '';
+    const s = statsOf(item);
+    const estNext = s.avgInterval ? addDays(st.date || TODAY, Math.round(s.avgInterval)) : null;
+    const chip = (mode, label) => '<button class="chip-btn' + (st.nextMode === mode ? ' is-on' : '') + '" type="button" data-act="next-mode" data-mode="' + mode + '">' + label + '</button>';
+    const custom = st.nextMode === 'custom'
+      ? '<input class="text-input" style="margin-top:8px" type="date" data-role="log-custom-next" value="' + esc(st.customNext) + '" />'
+      : '';
+    return '<div class="overlay" data-act="backdrop"><div class="sheet" role="dialog" aria-label="记一次">'
+      + '<div class="sheet-head"><h2 class="sheet-title">记一次 · ' + esc(item.name) + '</h2>'
+      + '<button class="sheet-close" type="button" data-act="close-sheet" aria-label="关闭">✕</button></div>'
+      + '<label class="field"><span class="field-label">日期</span>'
+      + '<input class="text-input" type="date" max="' + TODAY + '" data-role="log-date" value="' + esc(st.date || TODAY) + '" /></label>'
+      + '<div class="field"><span class="field-label">花了多少</span>'
+      + '<div class="money-wrap"><span class="sign">¥</span>'
+      + '<input class="text-input" inputmode="decimal" data-role="log-amount" placeholder="' + (s.avgPrice ? '例如 ' + Math.round(s.avgPrice) : '选填') + '" value="' + esc(st.amount) + '" /></div>'
+      + '<p class="field-hint">不填就只记时间，不参与花费统计</p></div>'
+      + '<div class="field"><span class="field-label">下次买</span><div class="chips">'
+      + chip(null, '不填') + chip('1m', '1 个月后') + chip('3m', '3 个月后') + chip('custom', '自定义')
+      + '</div>' + custom
+      + '<p class="field-hint">' + (estNext ? '按历史约 ' + fmtDate(estNext) + '，不填就按这个推算' : '不填也行，之后用平均间隔推算') + '</p></div>'
+      + '<div class="form-actions"><button class="btn btn-secondary" type="button" data-act="close-sheet">取消</button>'
+      + '<button class="btn btn-primary" type="button" data-act="save-log">保存</button></div>'
+      + '</div></div>';
+  }
+  if (st.type === 'detail') {
+    const item = items.find((x) => x.id === st.itemId);
+    if (!item) return '';
+    const s = statsOf(item);
+    const due = dueOf(s.next);
+    const maxAmount = Math.max(...s.recs.map((r) => r.amount), 1);
+    const rows = [...s.recs].reverse().map((r) => '<div class="price-row">'
+      + '<span class="price-date">' + fmtDate(r.date) + '</span>'
+      + '<span class="price-bar"><i style="width:' + Math.round((r.amount / maxAmount) * 100) + '%"></i></span>'
+      + '<span class="price-amount' + (r.amount > 0 ? '' : ' is-none') + '">' + (r.amount > 0 ? money(r.amount) : '未记金额') + '</span></div>').join('');
+    const nextLine = s.next
+      ? '下次买 ' + fmtDate(s.next) + (due ? ' · ' + due.text : '') + (s.nextIsEstimate ? '（按历史推算）' : '')
+      : '下次买：未设置';
+    return '<div class="overlay" data-act="backdrop"><div class="sheet" role="dialog" aria-label="详情">'
+      + '<div class="sheet-head"><h2 class="sheet-title">' + item.emoji + ' ' + esc(item.name) + '</h2>'
+      + '<button class="sheet-close" type="button" data-act="close-sheet" aria-label="关闭">✕</button></div>'
+      + '<div class="detail-stats">'
+      + '<div class="mini-stat"><b>' + (s.monthly != null ? money(s.monthly) : '—') + '</b><span>每月平均</span></div>'
+      + '<div class="mini-stat"><b>' + (s.avgPrice != null ? money(s.avgPrice) : '—') + '</b><span>均价</span></div>'
+      + '<div class="mini-stat"><b>' + (s.avgInterval != null ? Math.round(s.avgInterval) + ' 天' : '—') + '</b><span>约一次</span></div>'
+      + '</div>'
+      + '<p class="field-hint">' + nextLine + '</p>'
+      + '<div class="stat-section-title">价格记录</div>'
+      + '<div>' + rows + '</div>'
+      + (s.monthly == null && s.priced.length ? '<p class="stat-note">还差一次带金额的记录（或填一次下次买），就能算出月均。</p>' : '')
+      + '<div class="form-actions"><button class="btn btn-secondary" type="button" data-act="close-sheet">关闭</button>'
+      + '<button class="btn btn-primary" type="button" data-act="log" data-id="' + item.id + '">记一次</button></div>'
+      + '</div></div>';
+  }
+  if (st.type === 'add') {
+    return '<div class="overlay" data-act="backdrop"><div class="sheet" role="dialog" aria-label="添加事项">'
+      + '<div class="sheet-head"><h2 class="sheet-title">添加事项</h2>'
+      + '<button class="sheet-close" type="button" data-act="close-sheet" aria-label="关闭">✕</button></div>'
+      + '<label class="field"><span class="field-label">事项名称</span>'
+      + '<input class="text-input" type="text" maxlength="20" data-role="add-name" placeholder="例如：咖啡豆" value="' + esc(st.name || '') + '" /></label>'
+      + '<p class="field-hint">保存后先记为今天；价格可以在「记一次」里再补。</p>'
+      + '<div class="form-actions"><button class="btn btn-secondary" type="button" data-act="close-sheet">取消</button>'
+      + '<button class="btn btn-primary" type="button" data-act="save-add">保存</button></div>'
+      + '</div></div>';
+  }
+  return '';
+}
+
+function renderPhone(i) {
+  const view = views[i];
+  const phone = document.querySelector('.phone[data-phone="' + i + '"]');
+  if (!phone) return;
+  const body = view.screen === 'home' ? homeBodyHTML(view) : view.screen === 'stats' ? statsBodyHTML() : historyBodyHTML();
+  phone.innerHTML = '<div class="statusbar"><span>9:41</span><span>5G　▮ 63%</span></div>'
+    + '<div class="app-body">' + body + '</div>'
+    + tabbarHTML(view)
+    + sheetHostHTML(view)
+    + '<div class="toast-host"></div>';
+}
+
+function renderAll() {
+  for (let i = 0; i < views.length; i += 1) renderPhone(i);
+}
+
+function toast(i, text) {
+  const host = document.querySelector('.phone[data-phone="' + i + '"] .toast-host');
+  if (!host) return;
+  host.innerHTML = '<div class="toast">' + esc(text) + '</div>';
+  window.setTimeout(() => { host.innerHTML = ''; }, 2000);
+}
+
+function openLog(i, itemId) {
+  const view = views[i];
+  view.sheet = { type: 'log', itemId, date: TODAY, amount: '', nextMode: null, customNext: '' };
+  renderPhone(i);
+}
+
+function saveLog(i) {
+  const view = views[i];
+  const st = view.sheet;
+  const item = st && items.find((x) => x.id === st.itemId);
+  if (!item) return;
+  const date = st.date || TODAY;
+  const parsed = parseFloat(String(st.amount).replace(/[^\d.]/g, ''));
+  const amount = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 100) / 100 : 0;
+  let next = null;
+  if (st.nextMode === '1m') next = addDays(date, 30);
+  if (st.nextMode === '3m') next = addDays(date, 90);
+  if (st.nextMode === 'custom' && st.customNext) next = st.customNext;
+  const existing = item.records.find((r) => r.date === date);
+  if (existing) {
+    existing.amount = amount;
+    existing.next = next;
+  } else {
+    item.records.push({ date, amount, next });
+  }
+  item.records.sort((a, b) => a.date.localeCompare(b.date));
+  view.sheet = null;
+  renderAll();
+  toast(i, amount > 0 ? '已记录 · ' + item.name + ' ' + money(amount) : '已记录（未填金额）');
+}
+
+function saveAdd(i) {
+  const view = views[i];
+  const st = view.sheet;
+  const name = (st.name || '').trim();
+  if (!name) {
+    toast(i, '先填一个名称');
+    return;
+  }
+  addCounter += 1;
+  items.push({ id: 'added-' + addCounter, name, emoji: '🧾', records: [{ date: TODAY, amount: 0, next: null }] });
+  view.sheet = null;
+  renderAll();
+  toast(i, '已添加并记为今天');
+}
+
+document.addEventListener('click', (event) => {
+  const phone = event.target.closest('.phone');
+  if (!phone) return;
+  const i = Number(phone.dataset.phone);
+  const el = event.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'backdrop') {
+    if (event.target === el) { views[i].sheet = null; renderPhone(i); }
+    return;
+  }
+  if (act === 'tab') {
+    views[i].screen = el.dataset.tab;
+    views[i].sheet = null;
+    renderPhone(i);
+    return;
+  }
+  if (act === 'close-sheet') {
+    views[i].sheet = null;
+    renderPhone(i);
+    return;
+  }
+  if (act === 'settings') {
+    toast(i, '设置页保持不变（此处不演示）');
+    return;
+  }
+  if (act === 'add') {
+    views[i].sheet = { type: 'add', name: '' };
+    renderPhone(i);
+    return;
+  }
+  if (act === 'log') {
+    openLog(i, el.dataset.id);
+    return;
+  }
+  if (act === 'detail') {
+    views[i].sheet = { type: 'detail', itemId: el.dataset.id };
+    renderPhone(i);
+    return;
+  }
+  if (act === 'next-mode') {
+    const st = views[i].sheet;
+    if (!st) return;
+    st.nextMode = el.dataset.mode === 'null' ? null : el.dataset.mode;
+    renderPhone(i);
+    return;
+  }
+  if (act === 'save-log') {
+    saveLog(i);
+    return;
+  }
+  if (act === 'save-add') {
+    saveAdd(i);
+  }
+});
+
+document.addEventListener('input', (event) => {
+  const phone = event.target.closest('.phone');
+  if (!phone) return;
+  const i = Number(phone.dataset.phone);
+  const role = event.target.dataset.role;
+  if (role === 'search') {
+    views[i].query = event.target.value;
+    const list = phone.querySelector('.item-list');
+    if (list) {
+      const needle = views[i].query.trim().toLowerCase();
+      const visible = sortItems().filter((it) => !needle || it.name.toLowerCase().includes(needle));
+      list.innerHTML = visible.length ? visible.map((item) => {
+        const s = statsOf(item);
+        const due = dueOf(s.next);
+        const loggedToday = item.records.some((r) => r.date === TODAY);
+        const lastText = s.last ? (s.last.amount > 0 ? fmtDate(s.last.date) + ' · ' + money(s.last.amount) : fmtDate(s.last.date) + ' · 未记金额') : '暂无记录';
+        const nextText = s.next ? '下次 ' + fmtDate(s.next) + (s.nextIsEstimate ? '（按历史推算）' : '') : '下次买：未设置';
+        return '<article class="item' + (due && due.cls === 'chip-late' ? ' is-due' : '') + '"><div class="item-head">'
+          + '<span class="item-name"><span class="emoji">' + item.emoji + '</span>' + esc(item.name) + '</span>'
+          + (due ? '<span class="chip ' + due.cls + '">' + due.text + '</span>' : '') + '</div>'
+          + '<p class="item-sub">上次 ' + lastText + '</p><p class="item-sub">' + nextText + '</p>'
+          + '<div class="item-actions"><button class="btn btn-primary" type="button" data-act="log" data-id="' + item.id + '"' + (loggedToday ? ' disabled' : '') + '>' + (loggedToday ? '今天已记' : '记一次') + '</button>'
+          + '<button class="btn btn-secondary" type="button" data-act="detail" data-id="' + item.id + '">详情</button></div></article>';
+      }).join('') : '<p class="stat-note">没有匹配的事项</p>';
+    }
+    return;
+  }
+  const st = views[i].sheet;
+  if (!st) return;
+  if (role === 'log-date') st.date = event.target.value;
+  if (role === 'log-amount') st.amount = event.target.value;
+  if (role === 'log-custom-next') st.customNext = event.target.value;
+  if (role === 'add-name') st.name = event.target.value;
+});
+
+document.getElementById('theme-toggle').addEventListener('click', (event) => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme === 'dark';
+  root.dataset.theme = dark ? 'light' : 'dark';
+  event.currentTarget.textContent = dark ? '深色预览' : '浅色预览';
+});
+
+document.getElementById('reset-demo').addEventListener('click', () => {
+  items = initialItems();
+  addCounter = 0;
+  views[0].screen = 'home'; views[0].query = ''; views[0].sheet = null;
+  views[1].screen = 'home'; views[1].query = '';
+  views[1].sheet = { type: 'log', itemId: 'coffee', date: TODAY, amount: '', nextMode: null, customNext: '' };
+  views[2].screen = 'stats'; views[2].query = ''; views[2].sheet = null;
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>

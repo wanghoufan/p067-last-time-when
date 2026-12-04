@@ -1,0 +1,5 @@
+{
+  "active": "http://localhost:4179/sw.js",
+  "scope": "http://localhost:4179/",
+  "controller": true
+}

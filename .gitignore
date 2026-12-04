@@ -31,3 +31,10 @@ Thumbs.db
 /VERSION.md
 /docs/risks.md
 /docs/handoff/HANDOFF.md
+
+# 本地个人/敏感材料（不入公开仓）
+/.screenshots/
+/.project.yaml
+/USER_MODEL_OVERRIDE.md
+/USER_MODEL_OVERRIDE.md.*
+/scripts/_cb-*.py

@@ -1,0 +1,56 @@
+{
+  "app": "whenlast",
+  "schemaVersion": 1,
+  "exportedAt": "2026-11-03T04:52:57.069Z",
+  "items": [
+    {
+      "id": "3fb47e16-5d78-4f0c-8aeb-3c602186afe8",
+      "name": "QA-Offline",
+      "nameKey": "qa-offline",
+      "createdAt": "2026-11-03T04:52:03.290Z",
+      "updatedAt": "2026-11-03T04:52:03.290Z"
+    },
+    {
+      "id": "74f2bca2-9dcc-4e97-821f-f3a8c6a058e7",
+      "name": "QA-Note12-01",
+      "nameKey": "qa-note12-01",
+      "createdAt": "2026-11-03T04:48:04.986Z",
+      "updatedAt": "2026-11-03T04:48:04.986Z"
+    },
+    {
+      "id": "82898137-f3de-4c61-a6dd-db01c93a55d1",
+      "name": "Carwash",
+      "nameKey": "carwash",
+      "createdAt": "2026-11-03T02:43:07.801Z",
+      "updatedAt": "2026-11-03T02:43:07.801Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "72f54fd6-8d82-4a2d-9ae4-04cc0e44a5f5",
+      "itemId": "74f2bca2-9dcc-4e97-821f-f3a8c6a058e7",
+      "occurredOn": "2026-11-03",
+      "createdAt": "2026-11-03T04:50:45.782Z",
+      "updatedAt": "2026-11-03T04:50:45.782Z"
+    },
+    {
+      "id": "8ac8328b-e2f3-4b94-8445-fa7cc038b10e",
+      "itemId": "82898137-f3de-4c61-a6dd-db01c93a55d1",
+      "occurredOn": "2026-11-03",
+      "createdAt": "2026-11-03T02:43:07.801Z",
+      "updatedAt": "2026-11-03T02:43:07.801Z"
+    },
+    {
+      "id": "f5596059-7c72-4b78-b118-1927f6118c62",
+      "itemId": "3fb47e16-5d78-4f0c-8aeb-3c602186afe8",
+      "occurredOn": "2026-11-03",
+      "createdAt": "2026-11-03T04:52:03.290Z",
+      "updatedAt": "2026-11-03T04:52:03.290Z"
+    }
+  ],
+  "settings": {
+    "id": "app",
+    "theme": "SYSTEM",
+    "language": "FOLLOW_SYSTEM"
+  }
+}

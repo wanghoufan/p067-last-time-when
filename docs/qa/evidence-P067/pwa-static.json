@@ -1,0 +1,70 @@
+{
+  "manifestStatus": 200,
+  "manifest": {
+    "name": "上次啥时候",
+    "short_name": "上次啥时候",
+    "display": "standalone",
+    "icons": [
+      {
+        "src": "icons/icon-192.png",
+        "sizes": "192x192",
+        "purpose": "any"
+      },
+      {
+        "src": "icons/icon-512.png",
+        "sizes": "512x512",
+        "purpose": "any"
+      },
+      {
+        "src": "icons/icon-512-maskable.png",
+        "sizes": "512x512",
+        "purpose": "any maskable"
+      },
+      {
+        "src": "icons/apple-touch-icon-180.png",
+        "sizes": "180x180",
+        "purpose": "any"
+      }
+    ],
+    "start_url": "./"
+  },
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "purpose": "any",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "purpose": "any",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "src": "icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "purpose": "any maskable",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "src": "icons/apple-touch-icon-180.png",
+      "sizes": "180x180",
+      "purpose": "any",
+      "status": 200,
+      "ok": true
+    }
+  ],
+  "swStatus": 200,
+  "swOk": true,
+  "registration": {
+    "scope": "http://localhost:4179/",
+    "active": "http://localhost:4179/sw.js"
+  },
+  "readyActive": "http://localhost:4179/sw.js",
+  "controller": true,
+  "href": "http://localhost:4179/"
+}

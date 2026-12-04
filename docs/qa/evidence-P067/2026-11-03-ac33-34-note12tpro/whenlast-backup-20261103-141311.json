@@ -1,0 +1,42 @@
+{
+  "app": "whenlast",
+  "schemaVersion": 1,
+  "exportedAt": "2026-11-03T06:13:11.608Z",
+  "items": [
+    {
+      "id": "d50a2199-b309-4f4b-afd7-58deb6b9b991",
+      "name": "Off12T",
+      "nameKey": "off12t",
+      "createdAt": "2026-11-03T06:11:57.511Z",
+      "updatedAt": "2026-11-03T06:11:57.511Z"
+    },
+    {
+      "id": "e9a3a885-3181-452e-a999-dde94e78816a",
+      "name": "QANoteT",
+      "nameKey": "qanotet",
+      "createdAt": "2026-11-03T06:09:45.711Z",
+      "updatedAt": "2026-11-03T06:09:45.711Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "00495ada-3813-4cef-821b-fd18a293d5e0",
+      "itemId": "e9a3a885-3181-452e-a999-dde94e78816a",
+      "occurredOn": "2026-11-03",
+      "createdAt": "2026-11-03T06:09:45.711Z",
+      "updatedAt": "2026-11-03T06:09:45.711Z"
+    },
+    {
+      "id": "33635e5b-bb5d-4adb-80a2-d838f315c024",
+      "itemId": "d50a2199-b309-4f4b-afd7-58deb6b9b991",
+      "occurredOn": "2026-11-03",
+      "createdAt": "2026-11-03T06:11:57.511Z",
+      "updatedAt": "2026-11-03T06:11:57.511Z"
+    }
+  ],
+  "settings": {
+    "id": "app",
+    "theme": "SYSTEM",
+    "language": "FOLLOW_SYSTEM"
+  }
+}
