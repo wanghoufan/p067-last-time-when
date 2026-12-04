@@ -36,7 +36,7 @@ import { openSheet, type SheetHandle } from './sheet';
 import { applyTheme } from './theme';
 import { showToast } from './toast';
 
-export const APP_VERSION = '0.2.0+20261113';
+export const APP_VERSION = '0.3.0+20261204';
 
 export interface SettingsSheetOptions {
   snapshot: Snapshot;
