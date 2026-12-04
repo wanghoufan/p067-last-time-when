@@ -45,6 +45,8 @@ function makeSnapshot(): Snapshot {
         occurredOn: '2026-10-20',
         createdAt: TIMESTAMP,
         updatedAt: TIMESTAMP,
+        amountCents: 9500,
+        nextDueOn: '2026-11-19',
       },
       {
         id: 'event-b1',
@@ -271,6 +273,59 @@ describe('parseBackup 严格校验', () => {
 
   it('拒绝超过大小限制的文本', () => {
     expectInvalid(buildBackup(makeSnapshot()), 10);
+  });
+
+  it('保留金额与下次买，缺省字段仍可解析', () => {
+    const parsed = parseBackup(buildBackup(makeSnapshot()), TODAY);
+    const withAmount = parsed.backup.events.find((event) => event.id === 'event-a2');
+    expect(withAmount?.amountCents).toBe(9500);
+    expect(withAmount?.nextDueOn).toBe('2026-11-19');
+
+    const plain = parsed.backup.events.find((event) => event.id === 'event-a1');
+    expect(plain?.amountCents).toBeUndefined();
+    expect(plain?.nextDueOn).toBeUndefined();
+  });
+
+  it('保留标签并拒绝非法标签', () => {
+    const withTags = baseBackup();
+    (withTags.items as Array<Record<string, unknown>>)[0].tags = ['chores', '日常'];
+    const parsed = parseBackup(JSON.stringify(withTags), TODAY);
+    expect(parsed.backup.items[0].tags).toEqual(['chores', '日常']);
+
+    const empty = baseBackup();
+    (empty.items as Array<Record<string, unknown>>)[0].tags = [];
+    const parsedEmpty = parseBackup(JSON.stringify(empty), TODAY);
+    expect(parsedEmpty.backup.items[0].tags).toBeUndefined();
+
+    const notArray = baseBackup();
+    (notArray.items as Array<Record<string, unknown>>)[0].tags = 'chores';
+    expectInvalid(JSON.stringify(notArray));
+
+    const tooLong = baseBackup();
+    (tooLong.items as Array<Record<string, unknown>>)[0].tags = ['长'.repeat(9)];
+    expectInvalid(JSON.stringify(tooLong));
+
+    const duplicated = baseBackup();
+    (duplicated.items as Array<Record<string, unknown>>)[0].tags = ['chores', 'Chores'];
+    expectInvalid(JSON.stringify(duplicated));
+  });
+
+  it('拒绝非法金额与早于记录日的下次买', () => {
+    const zero = baseBackup();
+    (zero.events as Array<Record<string, unknown>>)[0].amountCents = 0;
+    expectInvalid(JSON.stringify(zero));
+
+    const fractional = baseBackup();
+    (fractional.events as Array<Record<string, unknown>>)[0].amountCents = 12.5;
+    expectInvalid(JSON.stringify(fractional));
+
+    const early = baseBackup();
+    (early.events as Array<Record<string, unknown>>)[0].nextDueOn = '2026-09-30';
+    expectInvalid(JSON.stringify(early));
+
+    const badDate = baseBackup();
+    (badDate.events as Array<Record<string, unknown>>)[0].nextDueOn = '2026-02-30';
+    expectInvalid(JSON.stringify(badDate));
   });
 
   it('错误带有可读 reason', () => {

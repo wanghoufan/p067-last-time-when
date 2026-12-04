@@ -4,6 +4,7 @@ export interface SheetOptions {
   title: string;
   content: Node;
   closeLabel: string;
+  autoFocus?: boolean;
   onClose?: () => void;
 }
 
@@ -75,11 +76,9 @@ export function openSheet(options: SheetOptions): SheetHandle {
 
   // 红米 + 小米浏览器 PWA 独立窗口实测：微信输入法弹起时 WebView 内部高度已经缩短，
   // 但页面拿不到任何信号（innerHeight、visualViewport.height、resize 全都不变），
-  // 所以 fixed 贴底的弹层会被键盘整块盖住。这里在触屏设备上让含输入框的弹层直接
-  // 贴视口顶部（键盘约占底部 40%），保证输入框始终在键盘上方。
-  if (prefersTopAnchoredSheet(panel)) {
-    overlay.classList.add('sheet-overlay--keyboard');
-  }
+  // 所以贴底的弹层会被键盘整块盖住。触屏设备上改为「用户聚焦输入框后」再贴顶，
+  // 避免一打开就把内容压成半屏、按钮盖住字段。
+  const topAnchored = prefersTopAnchoredSheet(panel);
 
   // 能拿到 visualViewport 收缩的环境（其他浏览器 / iOS）仍按视觉视口对齐，二者叠加生效。
   let viewportFrame = 0;
@@ -108,7 +107,12 @@ export function openSheet(options: SheetOptions): SheetHandle {
 
   const onFocusIn = (event: FocusEvent): void => {
     const target = event.target;
-    if (!(target instanceof HTMLElement) || !panel.contains(target)) return;
+    if (!(target instanceof HTMLElement) || target === panel || !panel.contains(target)) {
+      return;
+    }
+    if (topAnchored && target.matches(TEXT_ENTRY_SELECTOR)) {
+      overlay.classList.add('sheet-overlay--keyboard');
+    }
     // 等软键盘动画结束后再校正一次，避免弹层与输入框停在键盘后面。
     window.setTimeout(() => {
       if (closed) return;
@@ -149,8 +153,19 @@ export function openSheet(options: SheetOptions): SheetHandle {
   };
 
   closeButton.addEventListener('click', close);
+  let pointerDownInPanel = false;
+  overlay.addEventListener('pointerdown', (event) => {
+    pointerDownInPanel =
+      event.target instanceof Node && panel.contains(event.target);
+  });
   overlay.addEventListener('click', (event) => {
-    if (event.target === overlay) close();
+    if (event.target !== overlay) return;
+    // 触屏上聚焦输入框会让弹层从底部跳到顶部，抬手可能落在遮罩上；
+    // 只要按下时还在弹层内，就不把这次抬手当成「点遮罩关闭」。
+    const fromPanel = pointerDownInPanel;
+    pointerDownInPanel = false;
+    if (fromPanel) return;
+    close();
   });
 
   document.body.style.overflow = 'hidden';
@@ -164,6 +179,10 @@ export function openSheet(options: SheetOptions): SheetHandle {
   activeHandle = handle;
 
   requestAnimationFrame(() => {
+    if (options.autoFocus === false) {
+      panel.focus();
+      return;
+    }
     const target = panel.querySelector<HTMLElement>('input, select, textarea, button');
     (target ?? panel).focus();
   });

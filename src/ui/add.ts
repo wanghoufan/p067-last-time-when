@@ -1,9 +1,11 @@
 import { comparePlainDate, isValidPlainDate } from '../domain/date';
+import { formatCents, parseAmountToCents } from '../domain/spending';
 import { AppError } from '../domain/types';
 import { messageForError, t } from '../i18n';
 import { addItem } from '../storage/repository';
 import { el } from './dom';
 import { openSheet } from './sheet';
+import { createTagPicker } from './tag-picker';
 import { showToast } from './toast';
 
 export interface AddSheetOptions {
@@ -39,6 +41,21 @@ export function openAddSheet(options: AddSheetOptions): void {
     },
   });
 
+  const amountInput = el('input', {
+    className: 'text-input money-input',
+    attrs: {
+      id: 'add-amount',
+      type: 'text',
+      inputmode: 'decimal',
+      autocomplete: 'off',
+      placeholder: t('logAmountPlaceholder'),
+      'aria-describedby': 'add-name-error',
+      maxlength: '10',
+    },
+  });
+
+  const tagPicker = createTagPicker();
+
   const dateField = el('label', { className: 'field', attrs: { for: 'add-date' } }, [
     el('span', { className: 'field-label', text: t('backfillDate') }),
     dateInput,
@@ -67,6 +84,16 @@ export function openAddSheet(options: AddSheetOptions): void {
     el('label', { className: 'field', attrs: { for: 'add-name' } }, [
       el('span', { className: 'field-label', text: t('itemName') }),
       input,
+    ]),
+    el('label', { className: 'field', attrs: { for: 'add-amount' } }, [
+      el('span', { className: 'field-label', text: t('logAmount') }),
+      amountInput,
+    ]),
+    el('p', { className: 'field-hint', text: t('logAmountHint') }),
+    el('div', { className: 'field' }, [
+      el('span', { className: 'field-label', text: t('tagsLabel') }),
+      tagPicker.node,
+      el('p', { className: 'field-hint', text: t('tagsHint') }),
     ]),
     dateField,
     errorNode,
@@ -117,6 +144,7 @@ export function openAddSheet(options: AddSheetOptions): void {
       errorNode.textContent = '';
       input.removeAttribute('aria-invalid');
       dateInput.removeAttribute('aria-invalid');
+      amountInput.removeAttribute('aria-invalid');
 
       const name = input.value.trim();
       if (!name) {
@@ -138,11 +166,25 @@ export function openAddSheet(options: AddSheetOptions): void {
         occurredOn = value;
       }
 
+      let amountCents: number | null;
+      try {
+        amountCents = parseAmountToCents(amountInput.value);
+      } catch (error) {
+        showError(messageForError(error), amountInput);
+        return;
+      }
+
       submitButton.disabled = true;
       submitButton.textContent = t('loading');
 
       try {
-        await addItem(name, occurredOn);
+        await addItem(
+          name,
+          occurredOn,
+          undefined,
+          { amountCents: amountCents ?? undefined },
+          tagPicker.getTags(),
+        );
       } catch (error) {
         const message =
           error instanceof AppError && error.code === 'DUPLICATE_DATE'
@@ -155,7 +197,16 @@ export function openAddSheet(options: AddSheetOptions): void {
       }
 
       sheet.close();
-      showToast(choosingDate ? t('toastAddedOnDate', { date: occurredOn }) : t('toastAdded'));
+      showToast(
+        amountCents === null
+          ? choosingDate
+            ? t('toastAddedOnDate', { date: occurredOn })
+            : t('toastAdded')
+          : t('toastAddedWithAmount', {
+              date: choosingDate ? occurredOn : options.today,
+              amount: formatCents(amountCents),
+            }),
+      );
 
       try {
         await options.onSaved();

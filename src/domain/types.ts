@@ -4,6 +4,8 @@ export interface Item {
   nameKey: string;
   createdAt: string;
   updatedAt: string;
+  /** 标签：预置用 chores/health/sport，自定义存原文。缺省表示未分类。 */
+  tags?: string[];
 }
 
 export interface Event {
@@ -12,6 +14,10 @@ export interface Event {
   occurredOn: string;
   createdAt: string;
   updatedAt: string;
+  /** 花费金额（分）。缺省表示这一条只记时间。 */
+  amountCents?: number;
+  /** 下次购买日期（YYYY-MM-DD）。缺省时按历史平均间隔推算。 */
+  nextDueOn?: string;
 }
 
 export type ThemePreference = 'LIGHT' | 'DARK' | 'SYSTEM';
@@ -36,10 +42,13 @@ export type AppErrorCode =
   | 'DUPLICATE_DATE'
   | 'FUTURE_DATE'
   | 'INVALID_DATE'
+  | 'INVALID_AMOUNT'
+  | 'INVALID_NEXT_DUE'
   | 'STORAGE_FAILED'
   | 'INVALID_BACKUP'
   | 'TOO_LARGE'
   | 'NAME_TOO_LONG'
+  | 'INVALID_TAGS'
   | 'INVALID_SETTINGS'
   | 'CLOUD_NOT_CONFIGURED'
   | 'CLOUD_AUTH'
@@ -57,6 +66,11 @@ export class AppError extends Error {
     this.reason = reason;
   }
 }
+
+export const PRESET_TAGS = ['chores', 'health', 'sport'] as const;
+export type PresetTag = (typeof PRESET_TAGS)[number];
+export const MAX_TAGS = 5;
+export const MAX_TAG_LENGTH = 8;
 
 export const DEFAULT_SETTINGS: Settings = {
   id: 'app',

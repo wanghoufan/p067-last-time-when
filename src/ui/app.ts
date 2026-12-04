@@ -4,18 +4,20 @@ import type { PluginListenerHandle } from '@capacitor/core';
 import { todayLocal } from '../domain/date';
 import type { Event, Item, Snapshot } from '../domain/types';
 import { messageForError, t } from '../i18n';
-import { getSnapshot, logToday } from '../storage/repository';
+import { getSnapshot } from '../storage/repository';
 import { openAddSheet } from './add';
 import { openDetailSheet } from './detail';
 import { el } from './dom';
 import { openEventEditSheet } from './event-edit';
 import { renderHistory, type HistoryActions } from './history';
 import { renderHome, type HomeActions } from './home';
+import { openLogSheet } from './log';
 import { openSettingsSheet } from './settings';
 import { closeActiveSheet } from './sheet';
+import { renderStats, type StatsActions } from './stats';
 import { showToast } from './toast';
 
-export type Page = 'home' | 'history';
+export type Page = 'home' | 'stats' | 'history';
 
 export interface AppController {
   start(): void;
@@ -26,6 +28,8 @@ interface AppState {
   snapshot: Snapshot;
   today: string;
   page: Page;
+  /** null = 全部；UNTAGGED 表示未分类；其余为标签原值。 */
+  tagFilter: string | null;
 }
 
 interface RenderOptions {
@@ -43,6 +47,8 @@ const HOME_ICON = [
 ];
 
 const HISTORY_ICON = ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z', 'M12 7.5V12l3 1.8'];
+
+const STATS_ICON = ['M5 20v-7M12 20V4M19 20v-11M3 21h18'];
 
 const SETTINGS_ICON = [
   'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z',
@@ -85,16 +91,37 @@ export function createApp(root: HTMLElement, initial: Snapshot): AppController {
     snapshot: initial,
     today: todayLocal(),
     page: 'home',
+    tagFilter: null,
   };
-  const scrollPositions: Record<Page, number> = { home: 0, history: 0 };
+  const scrollPositions: Record<Page, number> = { home: 0, stats: 0, history: 0 };
   let settingsTrigger: HTMLButtonElement | null = null;
   let timer: number | undefined;
   let backListener: Promise<PluginListenerHandle> | null = null;
 
   const homeActions: HomeActions = {
-    log: logOnce,
+    log: (item) =>
+      openLogSheet({
+        item,
+        snapshot: state.snapshot,
+        today: state.today,
+        onSaved: async () => {
+          await refresh();
+        },
+      }),
     details: (item) => openDetail(item.id, state.snapshot),
     add: openAdd,
+    filter: (tag) => {
+      state.tagFilter = tag;
+      render(0);
+    },
+  };
+
+  const statsActions: StatsActions = {
+    details: (item) => openDetail(item.id, state.snapshot),
+    filter: (tag) => {
+      state.tagFilter = tag;
+      render(0);
+    },
   };
 
   const historyActions: HistoryActions = {
@@ -123,21 +150,6 @@ export function createApp(root: HTMLElement, initial: Snapshot): AppController {
     });
 
     return state.snapshot;
-  }
-
-  async function logOnce(itemId: string): Promise<void> {
-    try {
-      await logToday(itemId, state.today);
-      await refresh();
-      showToast(t('toastLogged'));
-    } catch (error) {
-      showToast(messageForError(error));
-      try {
-        await refresh();
-      } catch {
-        // 保持当前视图
-      }
-    }
   }
 
   function openAdd(): void {
@@ -232,6 +244,19 @@ export function createApp(root: HTMLElement, initial: Snapshot): AppController {
     return renderHistory({ snapshot: state.snapshot }, historyActions);
   }
 
+  function renderStatsPage(): HTMLElement {
+    return renderStats(
+      { snapshot: state.snapshot, today: state.today, tagFilter: state.tagFilter },
+      statsActions,
+    );
+  }
+
+  function pageTitle(): string {
+    if (state.page === 'home') return t('appName');
+    if (state.page === 'stats') return t('statsTitle');
+    return t('historyTitle');
+  }
+
   function renderTabs(): HTMLElement {
     const makeTab = (page: Page, label: string, paths: string[]): HTMLButtonElement => {
       const active = state.page === page;
@@ -254,7 +279,11 @@ export function createApp(root: HTMLElement, initial: Snapshot): AppController {
     return el(
       'nav',
       { className: 'tabbar', attrs: { role: 'tablist', 'aria-label': t('navigation') } },
-      [makeTab('home', t('home'), HOME_ICON), makeTab('history', t('history'), HISTORY_ICON)],
+      [
+        makeTab('home', t('home'), HOME_ICON),
+        makeTab('stats', t('stats'), STATS_ICON),
+        makeTab('history', t('history'), HISTORY_ICON),
+      ],
     );
   }
 
@@ -265,7 +294,7 @@ export function createApp(root: HTMLElement, initial: Snapshot): AppController {
       el('div', { className: 'app-heading' }, [
         el('h1', {
           className: 'app-title',
-          text: state.page === 'home' ? t('appName') : t('historyTitle'),
+          text: pageTitle(),
         }),
         state.page === 'home'
           ? el('p', { className: 'tagline', text: t('tagline') })
@@ -276,8 +305,13 @@ export function createApp(root: HTMLElement, initial: Snapshot): AppController {
 
     const body =
       state.page === 'home'
-        ? renderHome({ snapshot: state.snapshot, today: state.today }, homeActions)
-        : renderHistoryPage();
+        ? renderHome(
+            { snapshot: state.snapshot, today: state.today, tagFilter: state.tagFilter },
+            homeActions,
+          )
+        : state.page === 'stats'
+          ? renderStatsPage()
+          : renderHistoryPage();
 
     root.replaceChildren(header, body, renderTabs());
 

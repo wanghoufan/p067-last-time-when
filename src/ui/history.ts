@@ -1,4 +1,5 @@
 import { sortEventsGlobal } from '../domain/records';
+import { formatCents } from '../domain/spending';
 import type { Event, Item, Snapshot } from '../domain/types';
 import { t } from '../i18n';
 import { el } from './dom';
@@ -33,6 +34,12 @@ export function renderHistory(state: HistoryState, actions: HistoryActions): HTM
           text: event.occurredOn,
         }),
         el('span', { className: 'history-name', text: item.name }),
+        typeof event.amountCents === 'number' && event.amountCents > 0
+          ? el('span', {
+              className: 'history-amount',
+              text: formatCents(event.amountCents),
+            })
+          : null,
       ],
     );
 

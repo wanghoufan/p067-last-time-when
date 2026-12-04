@@ -5,6 +5,8 @@ import {
   type Event,
   type Item,
   type LanguagePreference,
+  MAX_TAG_LENGTH,
+  MAX_TAGS,
   type Settings,
   type Snapshot,
   type ThemePreference,
@@ -12,8 +14,16 @@ import {
 import { DB_NAME, openDb, requestToPromise, withTransaction } from './db';
 
 const MAX_NAME_LENGTH = 100;
+const MAX_AMOUNT_CENTS = 100_000_000;
 const THEMES = new Set<ThemePreference>(['LIGHT', 'DARK', 'SYSTEM']);
 const LANGUAGES = new Set<LanguagePreference>(['FOLLOW_SYSTEM', 'zh-CN', 'en']);
+
+export interface EventAmountInput {
+  /** 分；null 表示清除，undefined 表示不修改。 */
+  amountCents?: number | null;
+  /** null 表示清除，undefined 表示不修改。 */
+  nextDueOn?: string | null;
+}
 
 export interface ReplacePayload {
   items: Item[];
@@ -42,6 +52,37 @@ function normalizeName(raw: unknown): { name: string; nameKey: string } {
   return { name, nameKey: name.toLowerCase() };
 }
 
+export function normalizeTags(raw: unknown): string[] {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw)) throw new AppError('INVALID_TAGS', '标签必须是数组');
+
+  const tags: string[] = [];
+  const seen = new Set<string>();
+  for (const value of raw) {
+    if (typeof value !== 'string') throw new AppError('INVALID_TAGS', '标签必须是文字');
+    const tag = value.trim();
+    if (!tag) continue;
+    if (tag.length > MAX_TAG_LENGTH) {
+      throw new AppError('INVALID_TAGS', `单个标签不能超过 ${MAX_TAG_LENGTH} 个字符`);
+    }
+    const key = tag.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    tags.push(tag);
+  }
+  if (tags.length > MAX_TAGS) {
+    throw new AppError('INVALID_TAGS', `标签不能超过 ${MAX_TAGS} 个`);
+  }
+  return tags;
+}
+
+function withTags(item: Item, tags: string[]): Item {
+  const next: Item = { ...item };
+  if (tags.length > 0) next.tags = tags;
+  else delete next.tags;
+  return next;
+}
+
 function assertToday(today: string): void {
   if (!isValidPlainDate(today)) {
     throw new AppError('INVALID_DATE', `今天的日期无效：${String(today)}`);
@@ -63,6 +104,48 @@ function isConstraintError(error: unknown): boolean {
     error !== null &&
     (error as { name?: unknown }).name === 'ConstraintError'
   );
+}
+
+function normalizeAmountCents(raw: number | null | undefined): number | null | undefined {
+  if (raw === null || raw === undefined) return raw;
+  if (!Number.isInteger(raw) || raw <= 0 || raw > MAX_AMOUNT_CENTS) {
+    throw new AppError('INVALID_AMOUNT', '金额无效');
+  }
+  return raw;
+}
+
+function normalizeNextDue(
+  raw: string | null | undefined,
+  occurredOn: string,
+): string | null | undefined {
+  if (raw === null || raw === undefined || raw === '') return raw;
+  if (!isValidPlainDate(raw)) {
+    throw new AppError('INVALID_NEXT_DUE', '下次购买日期无效');
+  }
+  if (comparePlainDate(raw, occurredOn) < 0) {
+    throw new AppError('INVALID_NEXT_DUE', '下次购买日期不能早于本次日期');
+  }
+  return raw;
+}
+
+function applyAmountFields(
+  event: Event,
+  input: EventAmountInput,
+  occurredOn: string,
+): Event {
+  if (input.amountCents === undefined && input.nextDueOn === undefined) return event;
+
+  const amountCents = normalizeAmountCents(input.amountCents);
+  const nextDueOn = normalizeNextDue(input.nextDueOn, occurredOn);
+  const next: Event = { ...event, occurredOn };
+
+  if (amountCents === null) delete next.amountCents;
+  else if (amountCents !== undefined) next.amountCents = amountCents;
+
+  if (nextDueOn === null) delete next.nextDueOn;
+  else if (nextDueOn !== undefined) next.nextDueOn = nextDueOn;
+
+  return next;
 }
 
 function asAppError(error: unknown): AppError {
@@ -95,8 +178,11 @@ export async function addItem(
   rawName: string,
   today: string,
   dbName: string = DB_NAME,
+  input: EventAmountInput = {},
+  rawTags: string[] = [],
 ): Promise<Item> {
   const { name, nameKey } = normalizeName(rawName);
+  const tags = normalizeTags(rawTags);
   assertToday(today);
 
   try {
@@ -109,20 +195,27 @@ export async function addItem(
       if (existing) throw new AppError('DUPLICATE_NAME', '已存在同名事项');
 
       const timestamp = nowIso();
-      const item: Item = {
-        id: newId(),
-        name,
-        nameKey,
-        createdAt: timestamp,
-        updatedAt: timestamp,
-      };
-      const event: Event = {
-        id: newId(),
-        itemId: item.id,
-        occurredOn: today,
-        createdAt: timestamp,
-        updatedAt: timestamp,
-      };
+      const item: Item = withTags(
+        {
+          id: newId(),
+          name,
+          nameKey,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        },
+        tags,
+      );
+      const event: Event = applyAmountFields(
+        {
+          id: newId(),
+          itemId: item.id,
+          occurredOn: today,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        },
+        input,
+        today,
+      );
 
       try {
         await requestToPromise(itemsStore.add(item));
@@ -195,6 +288,71 @@ export async function logToday(
   }
 }
 
+export async function logEvent(
+  itemId: string,
+  occurredOn: string,
+  input: EventAmountInput,
+  today: string,
+  dbName: string = DB_NAME,
+): Promise<Event> {
+  assertToday(today);
+  assertOccurredOn(occurredOn, today);
+
+  try {
+    const db = await openDb(dbName);
+    return await withTransaction(db, ['items', 'events'], 'readwrite', async (tx) => {
+      const itemsStore = tx.objectStore('items');
+      const eventsStore = tx.objectStore('events');
+
+      const item = await requestToPromise(itemsStore.get(itemId));
+      if (!item) throw new AppError('NOT_FOUND', '事项不存在');
+
+      const existing = (await requestToPromise(
+        eventsStore.index('itemDate').get([itemId, occurredOn]),
+      )) as Event | undefined;
+
+      if (existing) {
+        if (input.amountCents === undefined && input.nextDueOn === undefined) {
+          throw new AppError('DUPLICATE_DATE', '该事项在这一天已有记录');
+        }
+        const updated = applyAmountFields(
+          { ...existing, updatedAt: nowIso() },
+          input,
+          occurredOn,
+        );
+        await requestToPromise(eventsStore.put(updated));
+        return updated;
+      }
+
+      const timestamp = nowIso();
+      const event: Event = applyAmountFields(
+        {
+          id: newId(),
+          itemId,
+          occurredOn,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        },
+        input,
+        occurredOn,
+      );
+
+      try {
+        await requestToPromise(eventsStore.add(event));
+      } catch (error) {
+        if (isConstraintError(error)) {
+          throw new AppError('DUPLICATE_DATE', '该事项在这一天已有记录');
+        }
+        throw error;
+      }
+
+      return event;
+    });
+  } catch (error) {
+    throw asAppError(error);
+  }
+}
+
 export async function addEvent(
   itemId: string,
   occurredOn: string,
@@ -243,9 +401,10 @@ export async function addEvent(
   }
 }
 
-export async function updateEventDate(
+export async function updateEvent(
   eventId: string,
   occurredOn: string,
+  input: EventAmountInput,
   today: string,
   dbName: string = DB_NAME,
 ): Promise<Event> {
@@ -259,7 +418,13 @@ export async function updateEventDate(
 
       const event = (await requestToPromise(eventsStore.get(eventId))) as Event | undefined;
       if (!event) throw new AppError('NOT_FOUND', '记录不存在');
-      if (event.occurredOn === occurredOn) return event;
+      if (
+        event.occurredOn === occurredOn &&
+        input.amountCents === undefined &&
+        input.nextDueOn === undefined
+      ) {
+        return event;
+      }
 
       const conflict = (await requestToPromise(
         eventsStore.index('itemDate').get([event.itemId, occurredOn]),
@@ -268,7 +433,11 @@ export async function updateEventDate(
         throw new AppError('DUPLICATE_DATE', '该事项在这一天已有记录');
       }
 
-      const updated: Event = { ...event, occurredOn, updatedAt: nowIso() };
+      const updated = applyAmountFields(
+        { ...event, occurredOn, updatedAt: nowIso() },
+        input,
+        occurredOn,
+      );
       try {
         await requestToPromise(eventsStore.put(updated));
       } catch (error) {
@@ -339,8 +508,30 @@ export async function renameItem(
   }
 }
 
-export async function deleteItem(
+export async function updateItemTags(
   itemId: string,
+  rawTags: string[],
+  dbName: string = DB_NAME,
+): Promise<Item> {
+  const tags = normalizeTags(rawTags);
+
+  try {
+    const db = await openDb(dbName);
+    return await withTransaction(db, ['items'], 'readwrite', async (tx) => {
+      const itemsStore = tx.objectStore('items');
+      const item = (await requestToPromise(itemsStore.get(itemId))) as Item | undefined;
+      if (!item) throw new AppError('NOT_FOUND', '事项不存在');
+
+      const updated = withTags({ ...item, updatedAt: nowIso() }, tags);
+      await requestToPromise(itemsStore.put(updated));
+      return updated;
+    });
+  } catch (error) {
+    throw asAppError(error);
+  }
+}
+
+export async function deleteItem(  itemId: string,
   dbName: string = DB_NAME,
 ): Promise<void> {
   try {

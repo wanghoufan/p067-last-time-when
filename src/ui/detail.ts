@@ -1,11 +1,13 @@
 import { comparePlainDate, isValidPlainDate } from '../domain/date';
 import { sortEventsDesc } from '../domain/records';
+import { formatCents, summarizeSpending } from '../domain/spending';
 import { AppError, type Event, type Item, type Snapshot } from '../domain/types';
 import { messageForError, t } from '../i18n';
-import { addEvent, deleteItem, renameItem } from '../storage/repository';
+import { addEvent, deleteItem, renameItem, updateItemTags } from '../storage/repository';
 import { confirmAction } from './confirm';
 import { el } from './dom';
 import { openSheet } from './sheet';
+import { createTagPicker } from './tag-picker';
 import { showToast } from './toast';
 
 export interface DetailOptions {
@@ -63,12 +65,17 @@ export function openDetailSheet(options: DetailOptions): void {
     const events = sortEventsDesc(
       snapshot.events.filter((event) => event.itemId === item.id),
     );
+    const spend = summarizeSpending(item, snapshot.events, options.today);
 
     const list = el('div', { className: 'history-list' });
     if (events.length === 0) {
       list.append(el('p', { className: 'detail-empty', text: t('noEntries') }));
     } else {
       for (const event of events) {
+        const amount =
+          typeof event.amountCents === 'number' && event.amountCents > 0
+            ? formatCents(event.amountCents)
+            : null;
         const row = el(
           'button',
           {
@@ -82,13 +89,79 @@ export function openDetailSheet(options: DetailOptions): void {
               attrs: { datetime: event.occurredOn },
               text: event.occurredOn,
             }),
-            el('span', { className: 'history-name', text: item.name }),
+            el('span', {
+              className: `history-amount${amount ? '' : ' is-none'}`,
+              text: amount ?? '—',
+            }),
           ],
         );
         row.addEventListener('click', () => options.openEvent(event, item));
         list.append(row);
       }
     }
+
+    const spendParts: HTMLElement[] = [];
+    if (spend.pricedCount > 0) {
+      spendParts.push(
+        el('div', { className: 'mini-stats' }, [
+          el('div', { className: 'mini-stat' }, [
+            el('b', {
+              text: spend.monthlyCents === null ? '—' : formatCents(spend.monthlyCents),
+            }),
+            el('span', { text: t('detailMonthly') }),
+          ]),
+          el('div', { className: 'mini-stat' }, [
+            el('b', {
+              text:
+                spend.avgPriceCents === null ? '—' : formatCents(spend.avgPriceCents),
+            }),
+            el('span', { text: t('detailAvgPrice') }),
+          ]),
+          el('div', { className: 'mini-stat' }, [
+            el('b', {
+              text:
+                spend.avgIntervalDays === null ? '—' : `${spend.avgIntervalDays} 天`,
+            }),
+            el('span', { text: t('detailInterval') }),
+          ]),
+        ]),
+      );
+      if (spend.monthlyCents === null) {
+        spendParts.push(
+          el('p', { className: 'field-hint', text: t('detailInsufficient') }),
+        );
+      }
+    }
+    const tagPicker = createTagPicker(item.tags ?? []);
+    const tagButton = el('button', {
+      className: 'btn btn-secondary',
+      attrs: { type: 'button' },
+      text: t('tagSave'),
+    });
+    tagButton.addEventListener('click', () => {
+      void (async () => {
+        tagButton.disabled = true;
+        tagButton.textContent = t('loading');
+        try {
+          await updateItemTags(item.id, tagPicker.getTags());
+          snapshot = await options.onChanged();
+          const fresh = snapshot.items.find((candidate) => candidate.id === item.id);
+          if (fresh) item = fresh;
+          rebuild();
+          showToast(t('tagSaved'));
+        } catch (error) {
+          showToast(messageForError(error));
+          tagButton.disabled = false;
+          tagButton.textContent = t('tagSave');
+        }
+      })();
+    });
+    const tagsSection = el('section', { className: 'detail-section' }, [
+      el('h3', { className: 'section-title', text: t('tagsLabel') }),
+      tagPicker.node,
+      el('div', { className: 'form-actions' }, [tagButton]),
+      el('p', { className: 'field-hint', text: t('tagsHint') }),
+    ]);
 
     const backfillId = `detail-backfill-${++formSeq}`;
     const backfillErrorId = `${backfillId}-error`;
@@ -288,6 +361,10 @@ export function openDetailSheet(options: DetailOptions): void {
         className: 'detail-count',
         text: t('detailCount', { n: events.length }),
       }),
+      spendParts.length > 0
+        ? el('section', { className: 'detail-section' }, spendParts)
+        : document.createDocumentFragment(),
+      tagsSection,
       el('section', { className: 'detail-section' }, [
         el('h3', { className: 'section-title', text: t('detailHistoryTitle') }),
         list,

@@ -47,6 +47,11 @@ export function daysBetween(from: string, to: string): number {
   return dayNumber(to) - dayNumber(from);
 }
 
+export function addDays(value: string, days: number): string {
+  const total = dayNumber(value) + days;
+  return new Date(total * MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
+}
+
 export function comparePlainDate(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }

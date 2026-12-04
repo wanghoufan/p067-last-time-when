@@ -68,6 +68,17 @@ export function t(key: MessageKey, params?: MessageParams): string {
   return interpolate(value ?? key, params);
 }
 
+const TAG_KEYS: Record<string, MessageKey> = {
+  chores: 'tagChores',
+  health: 'tagHealth',
+  sport: 'tagSport',
+};
+
+export function tagLabel(tag: string): string {
+  const key = TAG_KEYS[tag];
+  return key ? t(key) : tag;
+}
+
 export function messageForError(error: unknown): string {
   if (error instanceof AppError) {
     return t(`error.${error.code}` as MessageKey);

@@ -5,6 +5,8 @@ import {
   type Event,
   type Item,
   type LanguagePreference,
+  MAX_TAG_LENGTH,
+  MAX_TAGS,
   type Settings,
   type Snapshot,
   type ThemePreference,
@@ -15,6 +17,7 @@ export const BACKUP_SCHEMA_VERSION = 1;
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 
 const MAX_NAME_LENGTH = 100;
+const MAX_AMOUNT_CENTS = 100_000_000;
 
 export function backupFileName(date: Date): string {
   const pad = (value: number, width = 2): string => String(value).padStart(width, '0');
@@ -96,6 +99,27 @@ function parseItems(value: unknown): Item[] {
     if (!isTimestamp(raw.createdAt)) throw invalid(`${label}的 createdAt 无效`);
     if (!isTimestamp(raw.updatedAt)) throw invalid(`${label}的 updatedAt 无效`);
 
+    let tags: string[] | undefined;
+    if (raw.tags !== undefined) {
+      if (!Array.isArray(raw.tags)) throw invalid(`${label}的 tags 必须是数组`);
+      const parsedTags: string[] = [];
+      const seenTags = new Set<string>();
+      for (const tagRaw of raw.tags) {
+        if (typeof tagRaw !== 'string') throw invalid(`${label}的 tags 含非文字内容`);
+        const tag = tagRaw.trim();
+        if (!tag) throw invalid(`${label}的 tags 含空标签`);
+        if (tag.length > MAX_TAG_LENGTH) throw invalid(`${label}的标签过长：${tag}`);
+        const tagKey = tag.toLowerCase();
+        if (seenTags.has(tagKey)) throw invalid(`${label}的标签重复：${tag}`);
+        seenTags.add(tagKey);
+        parsedTags.push(tag);
+      }
+      if (parsedTags.length > MAX_TAGS) {
+        throw invalid(`${label}的标签超过 ${MAX_TAGS} 个`);
+      }
+      if (parsedTags.length > 0) tags = parsedTags;
+    }
+
     ids.add(raw.id);
     nameKeys.add(raw.nameKey);
     items.push({
@@ -104,6 +128,7 @@ function parseItems(value: unknown): Item[] {
       nameKey: raw.nameKey,
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,
+      ...(tags ? { tags } : {}),
     });
   }
 
@@ -136,6 +161,30 @@ function parseEvents(value: unknown, items: Item[], today: string): Event[] {
     if (!isTimestamp(raw.createdAt)) throw invalid(`${label}的 createdAt 无效`);
     if (!isTimestamp(raw.updatedAt)) throw invalid(`${label}的 updatedAt 无效`);
 
+    let amountCents: number | undefined;
+    if (raw.amountCents !== undefined) {
+      if (
+        typeof raw.amountCents !== 'number' ||
+        !Number.isInteger(raw.amountCents) ||
+        raw.amountCents <= 0 ||
+        raw.amountCents > MAX_AMOUNT_CENTS
+      ) {
+        throw invalid(`${label}的 amountCents 无效：${String(raw.amountCents)}`);
+      }
+      amountCents = raw.amountCents;
+    }
+
+    let nextDueOn: string | undefined;
+    if (raw.nextDueOn !== undefined) {
+      if (!isValidPlainDate(raw.nextDueOn)) {
+        throw invalid(`${label}的 nextDueOn 不是合法日期：${String(raw.nextDueOn)}`);
+      }
+      if (comparePlainDate(raw.nextDueOn, raw.occurredOn) < 0) {
+        throw invalid(`${label}的 nextDueOn 早于 occurredOn`);
+      }
+      nextDueOn = raw.nextDueOn;
+    }
+
     const itemDate = `${raw.itemId}|${raw.occurredOn}`;
     if (itemDates.has(itemDate)) {
       throw invalid(`${label}与同事项的另一条记录日期重复：${raw.occurredOn}`);
@@ -149,6 +198,8 @@ function parseEvents(value: unknown, items: Item[], today: string): Event[] {
       occurredOn: raw.occurredOn,
       createdAt: raw.createdAt,
       updatedAt: raw.updatedAt,
+      ...(amountCents === undefined ? {} : { amountCents }),
+      ...(nextDueOn === undefined ? {} : { nextDueOn }),
     });
   }
 
@@ -182,6 +233,7 @@ export function buildBackup(snapshot: Snapshot): string {
       nameKey: item.nameKey,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
+      ...(item.tags && item.tags.length > 0 ? { tags: item.tags } : {}),
     })),
     events: snapshot.events.map((event) => ({
       id: event.id,
@@ -189,6 +241,10 @@ export function buildBackup(snapshot: Snapshot): string {
       occurredOn: event.occurredOn,
       createdAt: event.createdAt,
       updatedAt: event.updatedAt,
+      ...(typeof event.amountCents === 'number' && event.amountCents > 0
+        ? { amountCents: event.amountCents }
+        : {}),
+      ...(event.nextDueOn ? { nextDueOn: event.nextDueOn } : {}),
     })),
     settings: {
       id: 'app',
