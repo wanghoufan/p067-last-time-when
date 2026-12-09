@@ -18,6 +18,7 @@ import { downloadBackupInBrowser, isNativeApp, shareBackupOnDevice } from '../pl
 import {
   getCloudSession,
   isCloudConfigured,
+  isCloudSessionPersistent,
   signIn,
   signOut,
   type CloudSession,
@@ -36,7 +37,7 @@ import { openSheet, type SheetHandle } from './sheet';
 import { applyTheme } from './theme';
 import { showToast } from './toast';
 
-export const APP_VERSION = '0.3.0+20261204';
+export const APP_VERSION = '0.3.1+20261209';
 
 export interface SettingsSheetOptions {
   snapshot: Snapshot;
@@ -375,6 +376,8 @@ export function openSettingsSheet(options: SettingsSheetOptions): void {
       cloudSession = await signIn(cloudAccount, cloudPassword);
       cloudPassword = '';
       await refreshCloudList();
+      // 存储写入失败时本次仍可用，但关掉页面就没了，必须让用户知道。
+      if (!isCloudSessionPersistent() && !cloudError) cloudError = t('cloudNotPersisted');
     } catch (error) {
       cloudError = messageForError(error);
     } finally {
@@ -865,6 +868,7 @@ export function openSettingsSheet(options: SettingsSheetOptions): void {
     cloudSession = await getCloudSession();
     if (!cloudSession) return;
     await refreshCloudList();
+    if (!isCloudSessionPersistent() && !cloudError) cloudError = t('cloudNotPersisted');
     rebuild();
   })();
 }

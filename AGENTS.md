@@ -44,6 +44,10 @@
 - **复核粒度＝交付单元**（默认制度，不需口令）：单 task＝自审＋轻量自测，不派 reviewer/qa/supervisor（记账照旧）；到交付单元边界依次派 `code-reviewer → qa → supervisor`。**四类不得延后**：①公共契约/schema/鉴权 ②动真机或线上数据 ③用户可见缺陷修复 ④secrets 或不可逆删除。**质量门一道没减。**
 - **跳步**：单文件且纯文档/注释/格式类可只做代码自审；交付单元边界与四类不得延后事项照常派工。**免派工 ≠ 免留痕**（已铺包项目仍要极简 QA 留痕＋账本 `chain_status=OPEN`）。完整链、Phase-aware 与升级规则见 `docs/sop/governance-dispatch.md`。
 
+## 项目级强制 Skill（机制二）
+
+- **云端认证/会话/备份门禁**：凡改 `src/data/cloudbaseAuth*.ts`、`src/data/cloudBackup.ts`、设置页云端区，或在真机上验收登录/刷新/退出/401/断网/存储受限，**必须先执行 `android-auth-race-device-test-local-zh/SKILL.md`**，收尾输出【认证竞态真机回执】；缺回执不得报 PASS、不得收工。无法取证记 BLOCKED 并写原因。
+
 ## 角色与写哪（写错地方打回）
 
 | 谁 | 写哪 | 模板 |
@@ -88,6 +92,7 @@
 | APP 产品简化门槛 | `docs/sop/app-simplicity.md` |
 | Android 构建／打包／真机 | `docs/sop/android.md`（机器档案 `android-machine-profile.md`） |
 | 容器／数据库／Web QA／后台服务 | `docs/sop/{docker,supabase,sqlite,webqa,background-services}.md` |
+| 认证竞态真机取证（机制二） | `android-auth-race-device-test-local-zh/SKILL.md` |
 | 本次角色怎么做 | `docs/roles/<角色>.md`（只读这次的） |
 | 对外概览（人读的体系全景） | `ORCA治理体系说明.md` |
 

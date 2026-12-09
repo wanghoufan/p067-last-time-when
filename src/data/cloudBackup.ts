@@ -6,7 +6,7 @@
  */
 import { AppError, type Snapshot } from '../domain/types';
 import { buildBackup } from '../storage/importExport';
-import { cloudBaseUrl, getAccessToken } from './cloudbaseAuth';
+import { cloudBaseUrl, getAccessToken, refreshCloudSession } from './cloudbaseAuth';
 
 const TABLE = 'p067_snapshots';
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -50,6 +50,7 @@ async function request(
   method: 'GET' | 'POST' | 'DELETE',
   query: string,
   body?: unknown,
+  retryOnAuth = true,
 ): Promise<{ status: number; text: string }> {
   const token = await getAccessToken();
   if (!token) throw new AppError('CLOUD_AUTH', '登录已失效，请重新登录');
@@ -74,6 +75,13 @@ async function request(
       signal: controller.signal,
     });
     const text = await response.text();
+    if ((response.status === 401 || response.status === 403) && retryOnAuth) {
+      // access_token 可能只是过期：刷新一次再重试；仍失败才判定登录失效。
+      const next = await refreshCloudSession();
+      if (next && next.accessToken !== token) {
+        return request(method, query, body, false);
+      }
+    }
     if (response.status === 401 || response.status === 403) {
       throw new AppError('CLOUD_AUTH', `云端拒绝访问：HTTP ${response.status}`);
     }

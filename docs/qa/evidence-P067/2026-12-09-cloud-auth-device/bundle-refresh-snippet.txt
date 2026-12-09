@@ -1,0 +1,4 @@
+来源：android/app/build/outputs/apk/release/app-release.apk → assets/public/assets/index-DU-YQfCQ.js
+说明：刷新调用第二个参数为空对象，即不发送任何 Authorization 头；登录调用仍显式传 Bearer Publishable Key。
+
+e.http("/auth/v1/token",{},{grant_type:"refresh_token",refresh_token:w.refreshToken})

@@ -77,7 +77,7 @@
 | 部署 run | V1.1：`41558124929`＝success；V1.3：`8d77967` 上线；0.1.1：`main` = `9adb5a1`（`.pwa` 后缀修正）；0.1.2：`main` = `4880758`，run `42144195692` success（Capacitor 壳 + 墨蓝 + 紧凑列表） |
 | 线上 SW 版本 | `whenlast-v1-98f27e104821-mw4arqlt`（2026-11-06 部署，`sw.js` 200；manifest 哈希 `98f27e104821`） |
 | 线上回读 | 2026-11-03：首页、`manifest.webmanifest`（`application/manifest+json`）、`sw.js`、`icons/icon-192.png`、`assets/index-CuK3tXdr.js`、`assets/index-DlyVke7t.css` 均 200；Note 12 Pro 离线从桌面图标启动并新增记录 |
-| 包与版本 | 包名 `whenlast`，`package.json` `version: 0.2.0`；软件内「关于」显示 `0.2.0+20261113` |
+| 包与版本 | 包名 `whenlast`，`package.json` `version: 0.3.1`；软件内「关于」显示 `0.3.1+20261209`；已装 OPPO PLG110（2026-12-09） |
 | 历史与备份 | 单 commit `b0d17c1`（45 文件，仅产品源码）；旧 head `44703fb` 被 force-with-lease 覆盖、GitHub 上不可达；旧 `.git` 备份于 `~/.local/share/p067-backup/git-before-public-20261103.tar.gz` |
 | 治理文件 | `docs/`、`AGENTS.md`、`agent.md`、`.project.yaml`、`经验一句话.md`、`scripts/model` 等不随 git 跟踪，仅本地保留 |
 
@@ -86,7 +86,7 @@
 | 项 | 值 |
 |---|---|
 | 形态 | Capacitor 8 封装现有 Vite 产物（`webDir: dist`），数据仍在本地 IndexedDB，无后端 |
-| 应用标识 | appId `com.wanghoufan.whenlast`；应用名「上次啥时候」；versionName `0.2.0` / versionCode `5`；debug 签名 |
+| 应用标识 | appId `com.wanghoufan.whenlast`；应用名「上次啥时候」；versionName `0.3.1` / versionCode `7`；release 包仍用 debug 证书（正式签名 R19 未开始） |
 | 构建 | `npm run build` → `npx cap sync android` → `cd android && ./gradlew assembleDebug`；JDK 21 + Android SDK 36 |
 | 产物 | `android/app/build/outputs/apk/debug/app-debug.apk`（约 4.6 MB） |
 | 原生适配 | SW 在原生壳内跳过；导出=Filesystem Cache + Share 分享面板；导入=SAF 文件选择器；返回键=弹层→关闭 / 历史→首页 / 根→退出；状态栏图标跟随应用主题；图标方案 A、主色墨蓝 `#2F4A7E`，由 `scripts/gen-android-assets.mjs` 生成 mipmap 与 splash |

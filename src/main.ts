@@ -1,4 +1,5 @@
 import './styles.css';
+import { installCloudAuthResilience, restoreCloudSession } from './data/cloudbaseAuth';
 import { AppError } from './domain/types';
 import { messageForError, setLanguage, t } from './i18n';
 import { registerServiceWorker } from './pwa/register';
@@ -51,6 +52,9 @@ async function boot(): Promise<void> {
     app.start();
     removeSplash();
     registerServiceWorker();
+    // 冷启动与回前台/联网时恢复云端会话；不阻塞本地功能。
+    installCloudAuthResilience();
+    void restoreCloudSession();
   } catch (error) {
     removeSplash();
     const reason =

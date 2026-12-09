@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-09",
+  "time_range": "13:31–14:22 CST",
+  "device": {
+    "serial": "3B15CW00KND00000",
+    "model": "PLG110 (OPPO Find X9 Pro)",
+    "note": "用户真实数据所在设备；全程只做 adb install -r，未卸载"
+  },
+  "package": {
+    "id": "com.wanghoufan.whenlast",
+    "versionName": "0.3.1",
+    "versionCode": 7,
+    "ui_label": "0.3.1+20261209",
+    "final_apk_sha256": "34551e5b348f9b237e67bd5067a6000a2f13e8fe98726114ab46a3e69b707fea",
+    "final_install_time": "2026-12-09 14:20:30",
+    "first_install_time": "2026-11-08 12:45:01（未变，证明未卸载重装）"
+  },
+  "session": {
+    "storage_key": "whenlast.cloud.session",
+    "version": 2,
+    "userId": "2120515059449012226",
+    "username": "登录后为空，刷新后回填为 userId",
+    "access_token_len_initial": 1276,
+    "access_token_len_after_refresh": 1198,
+    "refresh_token_len": 37
+  },
+  "data": {
+    "items": 19,
+    "events": 38,
+    "settings_store": 1,
+    "source": "CDP 读取 IndexedDB whenlast v1 的 objectStore.count()，取数时间 14:18 装回正式包之前",
+    "post_install_ui": "正式包冷启动首页显示 19 个事项；历史页可见 2026-12-09 至 2026-12-04 的记录，与装前一致"
+  },
+  "items": {
+    "A1_刷新不带Authorization": {
+      "status": "PASS",
+      "method": "把 localStorage 会话的 expiresAt 改到过去 → 重载页面触发启动续期；通过 Page.addScriptToEvaluateOnNewDocument 注入 fetch 钩子记录 /auth/v1/token 请求头",
+      "observed": "刷新请求 POST https://p059-prompter-d6gzk482uf502540d.api.tcloudbasegateway.com/auth/v1/token，headerKeys 仅 [\"Content-Type\"]，无 Authorization；刷新后 access token 长度 1276→1198，expiresAt 从 1796803284664 延到 1796803520230（+7195s），refresh token 保留",
+      "evidence": [
+        "cdp 输出（2026-12-09 14:06）",
+        "bundle-refresh-snippet.txt（包内刷新调用第三参为空对象）"
+      ]
+    },
+    "A2_断网/飞行模式不清会话": {
+      "status": "PASS",
+      "method": "开真实飞行模式（cmd connectivity airplane-mode enable，airplane_mode_on=1）→ 重载触发刷新失败；随后关飞行模式（=0，ping 223.5.5.5 通）→ 派发 online 事件",
+      "observed": "飞行模式下 /auth/v1/token 发起但失败，localStorage 会话仍在（accessLen 1198、refreshLen 37、expiresAt 仍为过期值 -135s），未被清；回网后第二次 /auth/v1/token 成功，expiresAt=1796803571508（+7194s）",
+      "evidence": [
+        "cdp 输出（2026-12-09 14:07–14:08）"
+      ]
+    },
+    "A3_存储受限提示": {
+      "status": "PASS",
+      "method": "Page.addScriptToEvaluateOnNewDocument 注入：Storage.prototype.setItem 对 whenlast.cloud.session 抛 QuotaExceededError（模拟隐私模式/配额受限）→ 重载 → 用真实表单登录",
+      "observed": "登录成功，设置页显示「已登录：2120515059449012226」并出现提示「登录成功，但本机存储不可用：关闭页面后需要重新登录。」；localStorage.getItem(session)=null；重载后不再显示已登录、回到账号/密码表单",
+      "evidence": [
+        "cdp 输出（2026-12-09 14:13）"
+      ]
+    },
+    "A4_刷新响应缺sub兜底": {
+      "status": "UNTESTED_DEVICE",
+      "reason": "设备端需服务端裁剪 /auth/v1/token 响应（去 sub）才能复现；本轮不改服务端。单测已覆盖「刷新响应缺 sub 时用旧 userId 兜底」"
+    },
+    "A5_刷新中退出不复活": {
+      "status": "PASS",
+      "method": "设置页先取到真实「退出登录」按钮引用 → 覆写 Date.now 前进 2 小时使内存会话视为过期 → 关闭再打开设置触发真实刷新并用 Fetch 域在 /auth/v1/token 请求处挂起 → 调按钮引用执行真实 signOut → 放行刷新请求",
+      "observed": "刷新请求已挂起（Fetch.requestPaused 命中 /auth/v1/token）；点退出后 localStorage 会话=null；放行请求 4 秒后仍为 null，未被写回；界面回到登录表单",
+      "evidence": [
+        "cdp 输出（2026-12-09 14:16）"
+      ]
+    },
+    "A6_冷启动恢复与续期": {
+      "status": "PASS",
+      "method": "force-stop 后冷启动 → 直接打开设置页；装回正式包后再次冷启动核对",
+      "observed": "冷启动后设置页无需再点「刷新列表」即显示已登录并自动加载云端列表（2026/11/11 22:39:16 · 0 事项 / 0 记录 · Android）；正式包冷启动后仍为已登录，首页 19 事项、历史记录完整",
+      "evidence": [
+        "03-cold-start-home.png",
+        "20-settings-logged-in.png",
+        "23-clean-settings.png"
+      ]
+    },
+    "A7_业务401刷新重试": {
+      "status": "PASS",
+      "method": "保持 expiresAt 有效（+7172s），只把 accessToken 改成 invalid-token-for-qa（长度 20）→ 重载使内存加载坏 token → 打开设置触发云端列表请求",
+      "observed": "请求序列：列表请求 → 401 → /auth/v1/token（一次刷新）→ 列表请求重试成功；accessToken 恢复为 1198 长度，expiresAt 延到 1796804061835（+7191s）；界面无「登录已失效/请重新登录」提示，云端列表正常显示",
+      "evidence": [
+        "cdp 输出（2026-12-09 14:10）"
+      ]
+    }
+  },
+  "final_state": {
+    "installed": "正式包已装回（sha256 34551e5b…，versionCode 7 / 0.3.1，lastUpdateTime 2026-12-09 14:20:30）",
+    "debug_flag": "android/app/src/main/assets/capacitor.config.json 已从 .local/build-qa/capacitor.config.json.bak 还原，webContentsDebuggingEnabled 计数 0",
+    "logged_in": "是（设置页显示 已登录：2120515059449012226）",
+    "data_intact": "是（19 事项 / 38 条记录）",
+    "installed_apk_sha256_from_device": "34551e5b348f9b237e67bd5067a6000a2f13e8fe98726114ab46a3e69b707fea",
+    "matches_clean_release": true
+  },
+  "notes": [
+    "A5 的 Date.now 前移只影响页面内 JS 判断，用于制造临期窗口；测试结束已还原 Date.now 并重载。",
+    "测试期间的 QA 调试包（sha256 dd854d78…）已被正式包覆盖；手机上不再保留调试开关。",
+    "安装包覆盖安装前后的数据一致性另见 backup-verify.json 与 build-install-verify.json。"
+  ]
+}

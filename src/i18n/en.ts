@@ -177,6 +177,8 @@ export const en: Record<MessageKey, string> = {
   toastCloudRestored: 'Restored from cloud',
   toastCloudDeleted: 'Cloud backup deleted',
   cloudLoginNeeded: 'Sign in first',
+  cloudNotPersisted:
+    'Signed in, but local storage is unavailable: you will need to sign in again after closing this page.',
   bootErrorTitle: 'Failed to load',
   stats: 'Stats',
   statsTitle: 'Stats',

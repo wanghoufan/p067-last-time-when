@@ -1,0 +1,31 @@
+{
+  "device": {"serial": "3B15CW00KND00000", "model": "PLG110"},
+  "backups": {
+    "pre_install": {
+      "file": ".local/backup/whenlast-backup-20261209-074141.json",
+      "exportedAt": "2026-12-08T23:41:41.598Z",
+      "sha256": "847641e6bfd91a2b9977e4169e227bcabaf03c5d23818dffa3eb32c8ac07b945",
+      "items": 19, "events": 32,
+      "range": ["2026-06-03", "2026-12-07"],
+      "tags": {"health": 7, "chores": 10, "sport": 2}
+    },
+    "post_install": {
+      "file": ".local/backup/whenlast-backup-20261209-075338.json",
+      "exportedAt": "2026-12-08T23:53:38.414Z",
+      "sha256": "d2a9c956b80d29d6f1f35bf3549b263ac628350e76f0b57e1e9e7107f3eb33a9",
+      "items": 19, "events": 32,
+      "range": ["2026-06-03", "2026-12-07"],
+      "tags": {"health": 7, "chores": 10, "sport": 2}
+    },
+    "diff": "仅 exportedAt 时间戳不同；items/events/时间范围/清单完全一致"
+  },
+  "ui_cross_check": {
+    "items": 19,
+    "item_breakdown": "统计页：2 项计入花费 + 14 项只记时间 + 3 项仅 1 条记录",
+    "lists": 3,
+    "history_records_visible": 38,
+    "history_newest": "2026-12-09 买鸡胸肉30",
+    "history_oldest": "2026-06-03 洗牙",
+    "note": "备份后新增 6 条（12-09×2、12-08×4），备份本身 32 条；安装发生在 07:52，新增均晚于安装"
+  }
+}

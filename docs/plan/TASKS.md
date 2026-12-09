@@ -72,3 +72,24 @@
 | 详情与历史显示金额；事件编辑可改金额/下次买 | DONE | 真机详情 2 条价格记录 PASS |
 | 真机验收与清理 | DONE | AC-35 PASS；`docs/qa/evidence-P067/2026-11-13-spending/`；用户原数据 3/3 不变 |
 | commit / push / 发布 / 台账登记 | 待用户指令 | — |
+
+## 2026-12-08 云端备份认证缺陷修复（代码已修，单测通过；真机未验收）
+
+- 归属：**云端备份功能下的认证缺陷**，不是本地主库、不是业务数据结构问题。缺陷登记：`docs/qa/P067-CloudAuth-Defects-2026-12-08.md`。
+- 证据级别：**代码确定、真机未复现**；代码基线 `b1f67c0`（working tree clean）。
+- 约束：只改认证/请求层与必要接线；**不改业务功能与数据结构**（IndexedDB schema、备份 payload、UI 功能均不动）。
+- 修复完成前不标 DONE；每条需补单测/定向验证，涉及真机的项按真机流程另行取证。
+- 2026-12-08：F01–F07 代码修复完成，单测 87/87 PASS、typecheck/build PASS；**2026-12-09 已在 OPPO PLG110 完成真机验收：A1/A2/A3/A5/A6/A7 PASS，A4 设备端未复现（单测通过）**。证据：`tests/cloudAuth.test.ts`（13 用例）、`tests/cloudBackup.test.ts`（2 用例）、`docs/qa/evidence-P067/2026-12-08-cloud-auth/result.json`（原始 `*.log` 被 .gitignore 忽略，仅本机留存；build 为隔离输出，未覆盖 `dist/`）。
+
+| 任务 | 对应缺陷 | 优先级 | 状态 | 修复范围 | 完成判据 | 证据 |
+|---|---|---|---|---|---|---|
+| F01 刷新请求去掉 publishableKey 头 | A1 | P0 | PASS_DEVICE（2026-12-09 真机通过） | `cloudbaseAuth.ts` 刷新分支 | 刷新请求不带 `Authorization`；新增守卫断言登录带头、刷新不带头 | `cloudAuth.test.ts`「刷新请求不带 Authorization，登录请求仍带 Publishable Key」；`cloudBackup.test.ts` |
+| F02 刷新失败分类：仅确定性失效才清会话 | A2 | P0 | PASS_DEVICE（2026-12-09 真机通过） | `cloudbaseAuth.ts` 错误分类/退避 | 断网/超时/429/5xx 保留 refresh_token；仅 `invalid_grant`/`401+16` 清会话；负向单测覆盖 | `cloudAuth.test.ts` 失败分类 4 条用例 |
+| F03 存储失败可识别，不假报持久化 | A3 | P1 | PASS_DEVICE（2026-12-09 真机通过） | `cloudbaseAuth.ts` `persist()` | 写入失败返回明确状态/置 `persistent=false`，调用方可感知；单测覆盖 | `cloudAuth.test.ts`「写入失败时返回会话但标记未持久化」；`settings.ts` 提示接线 |
+| F04 刷新响应缺 `sub` 时用旧 userId 兜底 | A4 | P1 | FIXED_UNIT（设备端未复现，单测通过） | `cloudbaseAuthCore.ts` `buildSession()`/刷新调用 | 缺 `sub` 仍能保留有效会话；单测覆盖缺字段响应 | `cloudAuth.test.ts`「刷新响应缺 sub 时用旧 userId 兜底」 |
+| F05 退出/切号与在途刷新代际隔离 | A5 | P0 | PASS_DEVICE（2026-12-09 真机通过） | `cloudbaseAuth.ts` 状态机 | 退出后旧刷新不得写回；并发单测覆盖 | `cloudAuth.test.ts`「并发读取只发一次刷新请求」「退出后在途刷新结果不得写回会话」 |
+| F06 启动自动恢复/续期 | A6 | P1 | PASS_DEVICE（2026-12-09 真机通过） | `main.ts` 或 auth 初始化接线 | 冷启动主动 hydrate/refresh，失败退避且不阻塞本地功能 | `cloudAuth.test.ts`「restore 冷启动读盘」；`main.ts` 接线；`online` 监听器已在 A2 回网续期真机验证 |
+| F07 业务 401 刷新一次后重试 | A7 | P1 | PASS_DEVICE（2026-12-09 真机通过） | `cloudBackup.ts` 请求封装 | 401 时刷新一次并重试；仍失败才抛 `CLOUD_AUTH`；单测覆盖 | `cloudBackup.test.ts` 两条用例 |
+
+- **不新增**修复任务以外的功能；不把本表当作 SDD Lite 迁移，继续沿用现有 `docs/qa`、`docs/plan` 结构。
+- commit / push / 真机验证仍需用户明确指令。

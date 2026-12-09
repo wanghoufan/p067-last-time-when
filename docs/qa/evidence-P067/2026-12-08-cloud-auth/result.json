@@ -1,0 +1,28 @@
+{
+  "kind": "p067-cloud-auth-unit",
+  "date": "2026-12-08",
+  "code_baseline": "b1f67c0 + working tree changes (uncommitted)",
+  "commands": {
+    "unit_test": "npx vitest run",
+    "typecheck": "npx tsc --noEmit",
+    "build": "npx vite build --outDir .local/build-check/cloud-auth --emptyOutDir"
+  },
+  "results": {
+    "test_files_passed": 7,
+    "tests_passed": 87,
+    "tests_failed": 0,
+    "typecheck_exit": 0,
+    "build_exit": 0
+  },
+  "new_test_files": [
+    "tests/cloudAuth.test.ts",
+    "tests/cloudBackup.test.ts"
+  ],
+  "raw_logs": [
+    "docs/qa/evidence-P067/2026-12-08-cloud-auth/unit-test.log",
+    "docs/qa/evidence-P067/2026-12-08-cloud-auth/typecheck.log",
+    "docs/qa/evidence-P067/2026-12-08-cloud-auth/build-check.log"
+  ],
+  "real_device": false,
+  "note": "真机未验收。A1 的 401/error_code 16 依据 P043 真机实测，本轮仅验证请求头与错误分类契约；*.log 被 .gitignore 忽略，骨架以本文件为准。"
+}

@@ -1,0 +1,32 @@
+{
+  "gradle": {
+    "applicationId": "com.wanghoufan.whenlast",
+    "versionCode": 7,
+    "versionName": "0.3.1",
+    "signing": "release 沿用 debug keystore（内测覆盖安装，签名与已装包一致）"
+  },
+  "apk": {
+    "path": "android/app/build/outputs/apk/release/app-release.apk",
+    "size": 3421251,
+    "sha256": "34551e5b348f9b237e67bd5067a6000a2f13e8fe98726114ab46a3e69b707fea",
+    "built_at": "2026-12-09 07:52"
+  },
+  "installed": {
+    "device": "3B15CW00KND00000 (PLG110)",
+    "versionCode": 7,
+    "versionName": "0.3.1",
+    "lastUpdateTime": "2026-12-09 07:52:51",
+    "base_apk_sha256": "34551e5b348f9b237e67bd5067a6000a2f13e8fe98726114ab46a3e69b707fea",
+    "identity": "与本地构建产物哈希一致"
+  },
+  "content_check": {
+    "js": "assets/public/assets/index-DU-YQfCQ.js",
+    "markers": ["auth_refresh_discarded_stale", "本机存储不可用/cloudNotPersisted"],
+    "dist_untouched": "dist/ mtime 2026-12-04 15:09，未在本次构建中被覆盖"
+  },
+  "data_after_install": {
+    "pre_install": "19 items / 32 events",
+    "post_install": "19 items / 32 events",
+    "verdict": "覆盖安装未改变数据"
+  }
+}

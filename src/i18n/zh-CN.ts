@@ -176,6 +176,7 @@ export const zhCN = {
   toastCloudRestored: '已从云端恢复',
   toastCloudDeleted: '已删除云端备份',
   cloudLoginNeeded: '请先登录云端账号',
+  cloudNotPersisted: '登录成功，但本机存储不可用：关闭页面后需要重新登录。',
   bootErrorTitle: '加载失败',
   stats: '统计',
   statsTitle: '统计',
