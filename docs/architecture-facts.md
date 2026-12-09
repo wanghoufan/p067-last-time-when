@@ -77,7 +77,7 @@
 | 部署 run | V1.1：`41558124929`＝success；V1.3：`8d77967` 上线；0.1.1：`main` = `9adb5a1`（`.pwa` 后缀修正）；0.1.2：`main` = `4880758`，run `42144195692` success（Capacitor 壳 + 墨蓝 + 紧凑列表） |
 | 线上 SW 版本 | `whenlast-v1-98f27e104821-mw4arqlt`（2026-11-06 部署，`sw.js` 200；manifest 哈希 `98f27e104821`） |
 | 线上回读 | 2026-11-03：首页、`manifest.webmanifest`（`application/manifest+json`）、`sw.js`、`icons/icon-192.png`、`assets/index-CuK3tXdr.js`、`assets/index-DlyVke7t.css` 均 200；Note 12 Pro 离线从桌面图标启动并新增记录 |
-| 包与版本 | 包名 `whenlast`，`package.json` `version: 0.3.1`；软件内「关于」显示 `0.3.1+20261209`；已装 OPPO PLG110（2026-12-09） |
+| 包与版本 | 包名 `whenlast`，`package.json` `version: 0.3.1`；软件内「关于」显示 `0.3.1+20261209`；已装 OPPO PLG110（2026-12-09）。正式登记构建：0.3.1(7)，SHA `30be796f…`，commit `21d40e4`；手机仍装 `34551e5b…`（同 versionCode，未覆盖安装） |
 | 历史与备份 | 单 commit `b0d17c1`（45 文件，仅产品源码）；旧 head `44703fb` 被 force-with-lease 覆盖、GitHub 上不可达；旧 `.git` 备份于 `~/.local/share/p067-backup/git-before-public-20261103.tar.gz` |
 | 治理文件 | `docs/`、`AGENTS.md`、`agent.md`、`.project.yaml`、`经验一句话.md`、`scripts/model` 等不随 git 跟踪，仅本地保留 |
 

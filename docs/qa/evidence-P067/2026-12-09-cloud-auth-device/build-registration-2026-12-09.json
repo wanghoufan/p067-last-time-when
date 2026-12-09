@@ -1,0 +1,43 @@
+{
+  "version": "0.3.1(7)",
+  "registeredAt": "2026-12-09 21:15:25 +08:00",
+  "build": {
+    "commit": "21d40e4",
+    "projectRoot": "/Users/zzymima0000/Developer/coding/1.Active/067-ing-上次啥时候",
+    "apk": "/Users/zzymima0000/Developer/coding/1.Active/067-ing-上次啥时候/android/app/build/outputs/apk/release/app-release.apk",
+    "sha256": "30be796f1b5c687b4cb05a38fef3a02c9b72240520c6ccbe414dfcb1a5100b6c",
+    "size": 3421451,
+    "buildRecord": "/Users/zzymima0000/Developer/coding/1.Active/067-ing-上次啥时候/android/app/build/outputs/apk/release/app-release.apk.build-record.json",
+    "sessionId": "br-20261209131358-d07b85",
+    "dirtyBefore": false,
+    "dirtyAfter": false
+  },
+  "tests": {
+    "command": "npm test",
+    "runAt": "2026-12-09 21:13:07 +08:00",
+    "exitCode": 0,
+    "testFiles": 7,
+    "testsPassed": 87,
+    "testsFailed": 0,
+    "durationMs": 522,
+    "log": "tests-2026-12-09.txt"
+  },
+  "registration": {
+    "result": "已登记（正式，构建来源已核实）",
+    "registrationChecksPassed": true,
+    "buildProvenanceVerified": true,
+    "releaseEligible": true,
+    "ledger": "/Users/zzymima0000/Developer/coding/1.Active/000-alw-个人偏好-电脑治理仓库-skill管理/009-软件管家/版本台账.md#H",
+    "versionMd": "/Users/zzymima0000/Developer/coding/1.Active/067-ing-上次啥时候/VERSION.md"
+  },
+  "installedApk": {
+    "device": "OPPO Find X9 Pro",
+    "sha256": "34551e5b348f9b237e67bd5067a6000a2f13e8fe98726114ab46a3e69b707fea",
+    "note": "OPPO 仍装 2026-12-09 14:20 的正式包，同 versionCode 但与本轮登记构建 SHA 不同；本轮未覆盖安装。"
+  },
+  "newRecordsOrigin": {
+    "file": "new-records-origin-2026-12-09.md",
+    "conclusion": "用户在手机上手动补记，不是恢复/同步重复写入",
+    "evidenceLevel": "backups + UI + unique index + replaceAll；未读取当前 IndexedDB event 原始字段"
+  }
+}

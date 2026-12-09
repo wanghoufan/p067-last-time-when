@@ -1,0 +1,20 @@
+
+> whenlast@0.3.1 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/zzymima0000/Developer/coding/1.Active/067-ing-上次啥时候
+
+ ✓ tests/spending.test.ts (9 tests) 4ms
+ ✓ tests/date.test.ts (9 tests) 5ms
+ ✓ tests/records.test.ts (9 tests) 3ms
+ ✓ tests/cloudAuth.test.ts (13 tests) 7ms
+ ✓ tests/cloudBackup.test.ts (2 tests) 74ms
+ ✓ tests/importExport.test.ts (22 tests) 23ms
+ ✓ tests/repository.test.ts (23 tests) 78ms
+
+ Test Files  7 passed (7)
+      Tests  87 passed (87)
+   Start at  21:13:07
+   Duration  522ms (transform 289ms, setup 0ms, collect 556ms, tests 195ms, environment 2ms, prepare 546ms)
+
