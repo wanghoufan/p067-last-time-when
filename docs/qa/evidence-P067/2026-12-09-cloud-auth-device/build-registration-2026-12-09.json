@@ -32,13 +32,55 @@
     "versionMd": "/Users/zzymima0000/Developer/coding/1.Active/067-ing-上次啥时候/VERSION.md"
   },
   "installedApk": {
-    "device": "OPPO Find X9 Pro",
-    "sha256": "34551e5b348f9b237e67bd5067a6000a2f13e8fe98726114ab46a3e69b707fea",
-    "note": "OPPO 仍装 2026-12-09 14:20 的正式包，同 versionCode 但与本轮登记构建 SHA 不同；本轮未覆盖安装。"
+    "device": "OPPO Find X9 Pro (PLG110)",
+    "serial": "3B15CW00KND00000",
+    "version": "0.3.1(7)",
+    "versionCode": 7,
+    "sha256": "30be796f1b5c687b4cb05a38fef3a02c9b72240520c6ccbe414dfcb1a5100b6c",
+    "installMethod": "adb install -r（未卸载）",
+    "firstInstallTime": "2026-11-08 12:45:01",
+    "lastUpdateTime": "2026-12-09 21:42:51",
+    "dataCounts": {
+      "items": 19,
+      "events": 38
+    },
+    "note": "覆盖安装登记包后回读 base.apk SHA 与版本一致；firstInstallTime 未变。为读取精确 IndexedDB 计数临时装过同签名 debug 包，随后已 install -r 装回 release 30be。",
+    "evidenceBoundary": "最终 release 包内未直接读取 IndexedDB；19/38 计数来自同签名 debug 包，随后 install -r 装回 release。最终 release 只回读版本、SHA、firstInstallTime 与界面历史。下一次动手机（换签演练）时补最终包直接读数。"
   },
   "newRecordsOrigin": {
     "file": "new-records-origin-2026-12-09.md",
     "conclusion": "用户在手机上手动补记，不是恢复/同步重复写入",
     "evidenceLevel": "backups + UI + unique index + replaceAll；未读取当前 IndexedDB event 原始字段"
-  }
+  },
+  "artifactArchive": {
+    "dir": ".local/artifacts/0.3.1-7",
+    "apk": "whenlast-0.3.1-vc7-30be796f.apk",
+    "sha256sums": "SHA256SUMS.txt",
+    "sha256": "30be796f1b5c687b4cb05a38fef3a02c9b72240520c6ccbe414dfcb1a5100b6c",
+    "external": {
+      "path": "/Volumes/西数硬盘 ziyuan/P067-ARTIFACTS/0.3.1-7/whenlast-0.3.1-vc7-30be796f.apk",
+      "sha256": "30be796f1b5c687b4cb05a38fef3a02c9b72240520c6ccbe414dfcb1a5100b6c",
+      "sha256sums": "/Volumes/西数硬盘 ziyuan/P067-ARTIFACTS/0.3.1-7/SHA256SUMS.txt"
+    }
+  },
+  "postE2eTests": {
+    "command": "npm test",
+    "runAt": "2026-12-09 21:53:43 +08:00",
+    "exitCode": 0,
+    "testFiles": 7,
+    "testsPassed": 87,
+    "testsFailed": 0,
+    "durationMs": 415,
+    "log": "tests-after-e2e-2026-12-09.txt"
+  },
+  "e2e": {
+    "command": "npm run qa:e2e",
+    "runAt": "2026-12-09 21:52 +08:00",
+    "result": "48 PASS / 0 FAIL",
+    "log": "e2e-2026-12-09.txt",
+    "resultJson": "e2e-result-2026-12-09.json",
+    "script": "scripts/e2e-qa.mjs",
+    "note": "已对齐当前三标签/首页行卡片结构；仅证明本机 PWA 预览流程，不等同安卓真机 E2E。"
+  },
+  "r26": "closed"
 }
