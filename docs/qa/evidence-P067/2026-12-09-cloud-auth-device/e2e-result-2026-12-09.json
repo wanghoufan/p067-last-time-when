@@ -1,0 +1,342 @@
+{
+  "generatedAt": "2026-12-09T13:53:36.582Z",
+  "build": "PASS",
+  "checks": [
+    {
+      "ac": "BUILD",
+      "step": "npm run build 成功",
+      "status": "PASS",
+      "evidence": "e2e-evidence/build.log",
+      "detail": "exit 0；dist/index.html、dist/sw.js、dist/manifest.webmanifest 均存在"
+    },
+    {
+      "ac": "PWA-PREVIEW",
+      "step": "本地预览启动",
+      "status": "PASS",
+      "evidence": "e2e-evidence/preview.log",
+      "detail": "npm run preview -- --port 4179 --strictPort；访问 http://localhost:4179/ 返回 200"
+    },
+    {
+      "ac": "AC-01",
+      "step": "空态添加「理发」后列表出现事项",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-01-1-空态.png",
+      "detail": "列表事项=理发；IndexedDB items=1, events=1"
+    },
+    {
+      "ac": "AC-01",
+      "step": "0 天前（今天）/ 详情一条 / 历史出现今天一条",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-01-3-历史首条.png",
+      "detail": "elapsed=今天；detailCount=共 1 条记录；history=[{\"date\":\"2026-12-09\",\"name\":\"理发\",\"id\":\"9a04807c-9f00-4e3b-889c-45a24cb091bd\"}]"
+    },
+    {
+      "ac": "AC-02",
+      "step": "同日再点「补填」不新增记录",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-02-1-今天已记.png",
+      "detail": "同日按钮=补填；IndexedDB events=1；历史条数=1"
+    },
+    {
+      "ac": "AC-04",
+      "step": "补记过去日期：详情历史重排",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-04-2-补记后间隔.png",
+      "detail": "补记 2026-12-02；详情历史=2026-12-09、2026-12-02；首页 elapsed=今天"
+    },
+    {
+      "ac": "AC-04",
+      "step": "补记未来日期被拒且无新记录",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-04-3-未来日期拒绝.png",
+      "detail": "未来日期 2026-12-10：errors=；；validity={\"valid\":false,\"rangeOverflow\":true,\"max\":\"2026-12-09\"}；events 保持 2"
+    },
+    {
+      "ac": "AC-05",
+      "step": "历史中编辑事件日期成功且全局倒序",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-05-2-编辑后历史.png",
+      "detail": "编辑 2026-12-02 -> 2026-11-29；历史=2026-12-09 理发、2026-11-29 理发"
+    },
+    {
+      "ac": "AC-05",
+      "step": "删除事件取消后仍在",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-05-3-删除取消.png",
+      "detail": "确认弹层「删除这条记录？」取消；2026-11-29 行仍在，历史=2026-12-09,2026-11-29"
+    },
+    {
+      "ac": "AC-05",
+      "step": "删除事件确认后消失且事项保留",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-05-4-删除确认后.png",
+      "detail": "删除后历史=2026-12-09；首页仍含理发"
+    },
+    {
+      "ac": "AC-06",
+      "step": "历史全局按日期倒序",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-06-1-同日排序.png",
+      "detail": "历史=2026-12-09 洗车、2026-12-09 理发、2026-11-29 洗车"
+    },
+    {
+      "ac": "AC-06",
+      "step": "同一天多条顺序多次刷新一致",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-06-1-同日排序.png",
+      "detail": "3 次刷新事件 ID 顺序一致：ba2ae9ee-cf7b-408e-933d-f7ef298b3960,9a04807c-9f00-4e3b-889c-45a24cb091bd,04a08c5d-35fc-4107-924a-18ce4042097a"
+    },
+    {
+      "ac": "AC-03",
+      "step": "固定 JSON 导入成功",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-03-1-导入预检.png",
+      "detail": "预检=备份预检 /  / 事项：1 /  / 记录：2 /  / 导出时间：2026/11/1 16:00:00 /  / 本机现有事项：2 /  / 本机现有记录：3 /  / 恢复会替换本机现有数据，建议先备份当前数据。 /  / 恢复会用备份内容替换本机数据，不会合并。 /  / 取消 / 先备份本机数据 / 替换当前全部数据；IndexedDB={\"items\":1,\"events\":2}"
+    },
+    {
+      "ac": "AC-03",
+      "step": "首页距今天数与详情平均间隔等于独立计算值",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-03-2-固定数据首页.png",
+      "detail": "今天=2026-12-09；独立计算 2026-10-20 距今 50 天；2026-10-01 与 2026-10-20 间隔 19 天；界面 elapsed=50 天前；详情=¥23.68每月平均 | ¥15均价 | 19 天约一次"
+    },
+    {
+      "ac": "AC-18",
+      "step": "首页「记一次」入口写入成功",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-18-1-一键记一次.png",
+      "detail": "一次点击：events 2 -> 3；elapsed=今天；未打开详情"
+    },
+    {
+      "ac": "AC-07",
+      "step": "刷新后数据仍在（含记录后）",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-07-1-刷新后.png",
+      "detail": "刷新后事项=散步；历史条数=3；elapsed=今天"
+    },
+    {
+      "ac": "AC-19",
+      "step": "搜索过滤",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-19-1-搜索.png",
+      "detail": "输入「散」仅剩散步；输入不存在关键字显示没有匹配的事项"
+    },
+    {
+      "ac": "AC-19",
+      "step": "清空恢复全集",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-19-1-搜索.png",
+      "detail": "清空后恢复 2 项：擦窗、散步"
+    },
+    {
+      "ac": "AC-08",
+      "step": "导出触发下载并保存",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-08-1-export.json",
+      "detail": "下载文件 whenlast-backup-20261209-215312.json，1543 bytes；items=2, events=4"
+    },
+    {
+      "ac": "AC-08",
+      "step": "导入导出文件：预检统计可见且条数一致",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-08-2-导入预检.png",
+      "detail": "预检=备份预检 /  / 事项：2 /  / 记录：4 /  / 导出时间：2026/12/9 21:53:12 /  / 本机现有事项：2 /  / 本机现有记录：4 /  / 恢复会替换本机现有数据，建议先备份当前数据。 /  / 恢复会用备份内容替换本机数据，不会合并。 /  / 取消 / 先备份本机数据 / 替换当前全部数据；确认后 IndexedDB={\"items\":2,\"events\":4}，历史=4"
+    },
+    {
+      "ac": "AC-08",
+      "step": "坏 JSON 明确失败且原数据条数不变",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-08-3-坏导入.png",
+      "detail": "提示=备份文件无效，现有数据未改动；；计数保持 {\"items\":2,\"events\":4}"
+    },
+    {
+      "ac": "AC-17",
+      "step": "坏导入不损坏旧数据",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-08-3-坏导入.png",
+      "detail": "坏导入前后均为 items=2, events=4"
+    },
+    {
+      "ac": "AC-27",
+      "step": "导出文件名含秒级时间戳且内容与本机一致",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-27-1-export.json",
+      "detail": "文件名=whenlast-backup-20261209-215314.json；items=2, events=4，与本机一致；toast=「已发起下载，请在下载项中确认文件」"
+    },
+    {
+      "ac": "AC-27",
+      "step": "下载提示明确需到下载项确认并另存",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-27-2-下载提示.png",
+      "detail": "提示=「若出现「保存文件」对话框，请点「立即下载」；完成后到浏览器的下载项里确认文件，并另存一份到别处。」"
+    },
+    {
+      "ac": "AC-28",
+      "step": "恢复预检同时显示备份与本机数量",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-28-1-导入预检双计数.png",
+      "detail": "预检=「备份预检 /  / 事项：2 /  / 记录：4 /  / 导出时间：2026/12/9 21:53:14 /  / 本机现有事项：2 /  / 本机现有记录：4 /  / 恢复会替换本机现有数据，建议先备份当前数据。 /  / 恢复会用备份内容替换本机数据，不会合并。 /  / 取消 / 先备份本机数据 / 替换当前全部数据」，本机计数={\"items\":2,\"events\":4}，含先备份入口"
+    },
+    {
+      "ac": "AC-28",
+      "step": "取消预检不改动本机数据",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-28-2-取消预检.png",
+      "detail": "取消预检后 IndexedDB 保持 {\"items\":2,\"events\":4}"
+    },
+    {
+      "ac": "AC-28",
+      "step": "超大文件、未来日期备份被拒绝且不改数据",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-28-3-坏备份拒绝.png",
+      "detail": "超大与未来日期备份被拒（备份文件无效，现有数据未改动；），计数保持 {\"items\":2,\"events\":4}"
+    },
+    {
+      "ac": "AC-29",
+      "step": "备份再次恢复后事项/记录/距今天数一致",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-29-1-恢复后核对.png",
+      "detail": "确认文案=「备份中的 2 个事项、4 条记录将替换本机现有的 2 个事项、4 条记录，且无法撤销。」；恢复前后 items=2, events=4, 历史=4，距今天数显示一致"
+    },
+    {
+      "ac": "AC-32",
+      "step": "备份入口与换机指引可见且不承诺永久保存",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-32-1-换机指引.png",
+      "detail": "入口=备份到手机/从文件恢复；换手机步骤=3；含另存提醒、无永久保存承诺、无云同步入口"
+    },
+    {
+      "ac": "AC-17",
+      "step": "删除事项取消后无变化",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-17-1-删除事项取消.png",
+      "detail": "确认弹层「删除这个事项？」取消；事项仍在；计数保持 {\"items\":2,\"events\":4}"
+    },
+    {
+      "ac": "AC-11",
+      "step": "表单打开时系统深色切换：草稿与弹层保持",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-11-1-跟随系统深色草稿保留.png",
+      "detail": "SYSTEM + 系统深色/浅色切换：data-theme=dark->light；弹层全程保持打开；草稿保持「未保存草稿」；取消关闭成功"
+    },
+    {
+      "ac": "AC-11",
+      "step": "关闭弹层后切主题/语言：记录不丢",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-11-2-切换后记录.png",
+      "detail": "LIGHT、en→FOLLOW_SYSTEM 后刷新仍为 {\"items\":2,\"events\":4}，事项保持 擦窗、散步；主题已切回 SYSTEM"
+    },
+    {
+      "ac": "AC-09",
+      "step": "切 DARK 生效并刷新保持",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-09-1-深色.png",
+      "detail": "data-theme=dark；刷新后设置仍为 DARK"
+    },
+    {
+      "ac": "AC-09",
+      "step": "切 LIGHT 生效",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-09-1-深色.png",
+      "detail": "data-theme=light"
+    },
+    {
+      "ac": "AC-09",
+      "step": "SYSTEM + 系统深色解析 dark，切回 light",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-09-2-跟随系统深色.png",
+      "detail": "SYSTEM + colorScheme=dark -> dark；切回 colorScheme=light -> light"
+    },
+    {
+      "ac": "AC-10",
+      "step": "切 English 关键文案英文并刷新保持",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-10-1-英文.png",
+      "detail": "刷新后 title=WhenLast, lang=en, tabs=Home/Stats/History"
+    },
+    {
+      "ac": "AC-10",
+      "step": "跟随系统 + fr-FR 回退中文",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-10-2-法文回退中文.png",
+      "detail": "navigator.language=fr-FR；html.lang=zh-CN；title=上次啥时候"
+    },
+    {
+      "ac": "AC-12",
+      "step": "滚动后底栏仍贴底可见",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-12-1-底栏固定.png",
+      "detail": "事项=7；scrollY=0；tabbar bottom=844, viewport=844, position=fixed"
+    },
+    {
+      "ac": "AC-12",
+      "step": "选中态视觉与 aria 可区分",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-12-1-底栏固定.png",
+      "detail": "选中=首页 aria=true 背景=rgb(238, 240, 246) 色=rgb(47, 74, 126) 字重=700；未选中=统计 aria=false 背景=rgba(0, 0, 0, 0) 色=rgb(102, 106, 128) 字重=400"
+    },
+    {
+      "ac": "AC-13",
+      "step": "界面不出现内部字眼",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-13-1-设置隐私.png",
+      "detail": "首页/历史/设置可见文本均未命中 Gate、FR、AC、ID、schemaVersion、hash"
+    },
+    {
+      "ac": "AC-13",
+      "step": "设置内隐私说明可见",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-13-1-设置隐私.png",
+      "detail": "隐私说明可见：数据默认只保存在本机浏览器的 IndexedDB。只有在设置里主动登录并点「备份到云端」时，整包备份才会加密传输到云端；不做自动同步。导出的 JSON 文件含全部个人记录，请妥善保管。清除浏览器站点数据会丢失本机记录，可通过备份文件或云端备份恢复。"
+    },
+    {
+      "ac": "UI-320",
+      "step": "320x640 无横向溢出",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-20-1-320px.png",
+      "detail": "320x640：document 320/320，body 320/320，tabbar=320；越界元素=无"
+    },
+    {
+      "ac": "PWA-OFFLINE",
+      "step": "Service Worker 就绪且 controller 存在",
+      "status": "PASS",
+      "evidence": "e2e-evidence/sw-state.json",
+      "detail": "active=http://localhost:4179/sw.js；scope=http://localhost:4179/；controller=true"
+    },
+    {
+      "ac": "PWA-OFFLINE",
+      "step": "离线重载仍可打开并显示数据",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-21-1-离线首页.png",
+      "detail": "离线重载成功；事项=离线甲、离线乙；离线甲=今天；离线乙=69 天前"
+    },
+    {
+      "ac": "PWA-OFFLINE",
+      "step": "离线再记一次成功写入",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-21-2-离线记录.png",
+      "detail": "离线记录：events 3 -> 4；离线乙 elapsed=今天"
+    },
+    {
+      "ac": "PWA-OFFLINE",
+      "step": "恢复网络后数据仍在",
+      "status": "PASS",
+      "evidence": "e2e-evidence/AC-21-3-恢复网络.png",
+      "detail": "恢复网络：items=2, events=4；离线乙=今天"
+    },
+    {
+      "ac": "PWA-STATIC",
+      "step": "manifest 200 且 name/display/icons 正确",
+      "status": "PASS",
+      "evidence": "e2e-evidence/pwa-static.json",
+      "detail": "manifest 200；name=上次啥时候；display=standalone；icons=192x192/any:200、512x512/any:200、512x512/any maskable:200、180x180/any:200"
+    },
+    {
+      "ac": "PWA-STATIC",
+      "step": "sw.js 200 且注册成功",
+      "status": "PASS",
+      "evidence": "e2e-evidence/pwa-static.json",
+      "detail": "sw.js 200；registration.active=http://localhost:4179/sw.js；controller=true"
+    }
+  ]
+}

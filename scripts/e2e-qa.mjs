@@ -145,9 +145,9 @@ async function writeResult() {
     ['BUILD', 'npm run build 成功'],
     ['PWA-PREVIEW', '本地预览启动'],
     ['AC-01', '空态添加「理发」后列表出现事项'],
-    ['AC-01', '0 天前（今天）/ 最近两次间隔暂无 / 历史出现今天一条'],
-    ['AC-02', '同日再点记一次被禁用且事件数不增加'],
-    ['AC-04', '补记过去日期：历史重排、间隔重算'],
+    ['AC-01', '0 天前（今天）/ 详情一条 / 历史出现今天一条'],
+    ['AC-02', '同日再点「补填」不新增记录'],
+    ['AC-04', '补记过去日期：详情历史重排'],
     ['AC-04', '补记未来日期被拒且无新记录'],
     ['AC-05', '历史中编辑事件日期成功且全局倒序'],
     ['AC-05', '删除事件取消后仍在'],
@@ -155,7 +155,7 @@ async function writeResult() {
     ['AC-06', '历史全局按日期倒序'],
     ['AC-06', '同一天多条顺序多次刷新一致'],
     ['AC-03', '固定 JSON 导入成功'],
-    ['AC-03', '首页距今天数与最近间隔等于独立计算值'],
+    ['AC-03', '首页距今天数与详情平均间隔等于独立计算值'],
     ['AC-07', '刷新后数据仍在（含记录后）'],
     ['AC-08', '导出触发下载并保存'],
     ['AC-08', '导入导出文件：预检统计可见且条数一致'],
@@ -165,7 +165,7 @@ async function writeResult() {
     ['AC-28', '恢复预检同时显示备份与本机数量'],
     ['AC-28', '取消预检不改动本机数据'],
     ['AC-28', '超大文件、未来日期备份被拒绝且不改数据'],
-    ['AC-29', '备份再次恢复后事项/记录/间隔一致'],
+    ['AC-29', '备份再次恢复后事项/记录/距今天数一致'],
     ['AC-32', '备份入口与换机指引可见且不承诺永久保存'],
     ['AC-09', '切 DARK 生效并刷新保持'],
     ['AC-09', '切 LIGHT 生效'],
@@ -180,7 +180,7 @@ async function writeResult() {
     ['AC-13', '设置内隐私说明可见'],
     ['AC-17', '删除事项取消后无变化'],
     ['AC-17', '坏导入不损坏旧数据'],
-    ['AC-18', '首页一键记一次路径直达'],
+    ['AC-18', '首页「记一次」入口写入成功'],
     ['AC-19', '搜索过滤'],
     ['AC-19', '清空恢复全集'],
     ['PWA-OFFLINE', 'Service Worker 就绪且 controller 存在'],
@@ -252,7 +252,7 @@ async function goHome() {
 }
 
 async function goHistory() {
-  await page.locator('.tabbar .tab').nth(1).click();
+  await page.locator('.tabbar .tab').nth(2).click();
   await page.waitForSelector('.history-page', { timeout: 8000 });
 }
 
@@ -283,7 +283,7 @@ async function closeAnyOverlay() {
 }
 
 async function itemLocator(name) {
-  return page.locator('.item').filter({ hasText: name }).first();
+  return page.locator('.home-row').filter({ hasText: name }).first();
 }
 
 async function openSettings() {
@@ -295,7 +295,7 @@ async function openSettings() {
 async function addItem(name) {
   await closeAnyOverlay();
   await goHome();
-  const itemCount = await page.locator('.item').count();
+  const itemCount = await page.locator('.home-row').count();
   if (itemCount === 0) {
     await page.locator('.empty-state .btn-primary').click();
   } else {
@@ -311,7 +311,7 @@ async function addItem(name) {
     throw new Error(`添加事项「${name}」后弹层未关闭：${errors.join('；') || '无错误文案'}`);
   });
   await page.waitForFunction(
-    (expected) => [...document.querySelectorAll('.item-name')].some((node) => node.textContent === expected),
+    (expected) => [...document.querySelectorAll('.row-name')].some((node) => node.textContent === expected),
     name,
     { timeout: 12000 },
   );
@@ -321,7 +321,7 @@ async function openDetail(name) {
   await closeAnyOverlay();
   await goHome();
   const item = await itemLocator(name);
-  await item.locator('.item-details').click();
+  await item.locator('.row-main').click();
   await page.waitForSelector('.detail', { timeout: 8000 });
 }
 
@@ -440,20 +440,17 @@ async function detailDates() {
   );
 }
 
-async function waitLogged(name) {
-  await page.waitForFunction((expected) => {
-    const item = [...document.querySelectorAll('.item')].find(
-      (node) => node.querySelector('.item-name')?.textContent === expected,
-    );
-    const button = item?.querySelector('.item-log');
-    return Boolean(button && button.disabled);
-  }, name, { timeout: 12000 });
-}
-
 async function clickLog(name) {
+  await closeAnyOverlay();
+  await goHome();
   const item = await itemLocator(name);
-  await item.locator('.item-log').click();
-  await waitLogged(name);
+  await item.locator('.row-log').click();
+  await page.waitForSelector('.sheet-overlay', { timeout: 8000 });
+  await page.locator('.sheet form button[type="submit"]').click();
+  await page.waitForFunction(() => !document.querySelector('.sheet-overlay'), null, {
+    timeout: 12000,
+  });
+  await sleep(300);
 }
 
 async function main() {
@@ -532,8 +529,8 @@ async function main() {
     `${JSON.stringify(makeBackup({
       items: [makeItem('item-fixed-walk', '散步', '2026-09-01T08:00:00.000Z')],
       events: [
-        makeEvent('event-fixed-1', 'item-fixed-walk', '2026-10-01', '2026-10-01T08:00:00.000Z'),
-        makeEvent('event-fixed-2', 'item-fixed-walk', '2026-10-20', '2026-10-20T08:00:00.000Z'),
+        { ...makeEvent('event-fixed-1', 'item-fixed-walk', '2026-10-01', '2026-10-01T08:00:00.000Z'), amountCents: 1000 },
+        { ...makeEvent('event-fixed-2', 'item-fixed-walk', '2026-10-20', '2026-10-20T08:00:00.000Z'), amountCents: 2000 },
       ],
     }), null, 2)}\n`,
     'utf8',
@@ -606,11 +603,11 @@ async function main() {
     await page.locator('.sheet form button[type="submit"]').click();
     await page.waitForFunction(() => !document.querySelector('.sheet-overlay'), null, { timeout: 12000 });
     await page.waitForFunction(
-      () => [...document.querySelectorAll('.item-name')].some((node) => node.textContent === '理发'),
+      () => [...document.querySelectorAll('.row-name')].some((node) => node.textContent === '理发'),
       null,
       { timeout: 12000 },
     );
-    const names = await page.locator('.item-name').allTextContents();
+    const names = await page.locator('.row-name').allTextContents();
     ensure(names.length === 1 && names[0] === '理发', `列表内容异常：${names.join('、')}`);
     const counts = await readCounts();
     ensure(counts.items === 1 && counts.events === 1, `IndexedDB 计数异常：${JSON.stringify(counts)}`);
@@ -618,40 +615,43 @@ async function main() {
     return `列表事项=${names.join('、')}；IndexedDB items=${counts.items}, events=${counts.events}`;
   });
 
-  await check('AC-01', '0 天前（今天）/ 最近两次间隔暂无 / 历史出现今天一条', relEvidence('AC-01-3-历史首条.png'), async () => {
-    const elapsed = (await (await itemLocator('理发')).locator('.item-elapsed').innerText()).trim();
-    const gap = (await (await itemLocator('理发')).locator('.item-gap').innerText()).trim();
-    const last = (await (await itemLocator('理发')).locator('.item-sub').innerText()).trim();
+  await check('AC-01', '0 天前（今天）/ 详情一条 / 历史出现今天一条', relEvidence('AC-01-3-历史首条.png'), async () => {
+    const elapsed = (await (await itemLocator('理发')).locator('.row-days').innerText()).trim();
     ensure(elapsed === '今天', `距今天数应为今天/0 天，实际「${elapsed}」`);
-    ensure(gap.includes('暂无'), `最近两次间隔应为暂无，实际「${gap}」`);
-    ensure(last.includes(`最近：${today}`), `最近日期应含今天 ${today}，实际「${last}」`);
+    await openDetail('理发');
+    const detailCount = (await page.locator('.detail .detail-count').innerText()).trim();
+    ensure(detailCount.includes('共 1 条记录'), `详情记录数应为 1，实际「${detailCount}」`);
+    await closeSheet();
     await goHistory();
     const rows = await historyRows();
     ensure(rows.length === 1, `历史条数应为 1，实际 ${rows.length}`);
     ensure(rows[0].date === today, `历史日期应为 ${today}，实际 ${rows[0].date}`);
     await capture('AC-01-3-历史首条.png');
-    return `elapsed=${elapsed}；gap=${gap}；last=${last}；history=${JSON.stringify(rows)}`;
+    return `elapsed=${elapsed}；detailCount=${detailCount}；history=${JSON.stringify(rows)}`;
   });
 
-  await check('AC-02', '同日再点记一次被禁用且事件数不增加', relEvidence('AC-02-1-今天已记.png'), async () => {
+  await check('AC-02', '同日再点「补填」不新增记录', relEvidence('AC-02-1-今天已记.png'), async () => {
     await goHome();
     const item = await itemLocator('理发');
-    const button = item.locator('.item-log');
+    const button = item.locator('.row-log');
     const before = await readCounts();
-    ensure(await button.isDisabled(), '「记一次」按钮未禁用');
-    ensure((await button.innerText()).includes('今天已记'), `按钮文案不是今天已记：${await button.innerText()}`);
-    await button.click({ force: true, timeout: 1000 }).catch(() => undefined);
-    await sleep(400);
+    ensure((await button.innerText()).includes('补填'), `同日按钮文案应为「补填」，实际「${await button.innerText()}」`);
+    await button.click();
+    await page.waitForSelector('.sheet-overlay', { timeout: 8000 });
+    await page.locator('.sheet .money-input').fill('12.50');
+    await page.locator('.sheet form button[type="submit"]').click();
+    await page.waitForFunction(() => !document.querySelector('.sheet-overlay'), null, { timeout: 12000 });
+    await sleep(300);
     const after = await readCounts();
-    ensure(after.events === before.events, `事件数发生变化：${before.events} -> ${after.events}`);
+    ensure(after.events === before.events, `同日补填新增了记录：${before.events} -> ${after.events}`);
     await capture('AC-02-1-今天已记.png');
     await goHistory();
     const history = await historyRows();
     ensure(history.length === 1, `历史条数应保持 1，实际 ${history.length}`);
-    return `按钮禁用且文案=今天已记；IndexedDB events=${after.events}；历史条数=${history.length}`;
+    return `同日按钮=补填；IndexedDB events=${after.events}；历史条数=${history.length}`;
   });
 
-  await check('AC-04', '补记过去日期：历史重排、间隔重算', relEvidence('AC-04-2-补记后间隔.png'), async () => {
+  await check('AC-04', '补记过去日期：详情历史重排', relEvidence('AC-04-2-补记后间隔.png'), async () => {
     await openDetail('理发');
     await capture('AC-04-1-补记前详情.png');
     const datesBefore = await detailDates();
@@ -668,11 +668,10 @@ async function main() {
     ensure(datesAfter.join(',') === `${today},${past7}`, `详情历史顺序应为 ${today},${past7}，实际 ${datesAfter.join(',')}`);
     await capture('AC-04-2-补记后间隔.png');
     await closeSheet();
-    const gap = (await (await itemLocator('理发')).locator('.item-gap').innerText()).trim();
-    const expectedGap = calendarDaysBetween(past7, today);
-    ensure(gap.includes(`${expectedGap} 天`), `最近间隔应为 ${expectedGap} 天，实际「${gap}」`);
+    const elapsed = (await (await itemLocator('理发')).locator('.row-days').innerText()).trim();
+    ensure(elapsed === '今天', `补记过去日期后距今天数仍应为今天，实际「${elapsed}」`);
     await capture('AC-04-2-补记后间隔.png');
-    return `补记 ${past7}；详情历史=${datesAfter.join('、')}；首页间隔=${gap}`;
+    return `补记 ${past7}；详情历史=${datesAfter.join('、')}；首页 elapsed=${elapsed}`;
   });
 
   await check('AC-04', '补记未来日期被拒且无新记录', relEvidence('AC-04-3-未来日期拒绝.png'), async () => {
@@ -755,7 +754,7 @@ async function main() {
     const rows = await historyRows();
     ensure(!rows.some((entry) => entry.date === past10), `确认后 ${past10} 仍存在`);
     await goHome();
-    const names = await page.locator('.item-name').allTextContents();
+    const names = await page.locator('.row-name').allTextContents();
     ensure(names.includes('理发'), `删除事件后事项丢失：${names.join('、')}`);
     await capture('AC-05-4-删除确认后.png');
     return `删除后历史=${rows.map((r) => r.date).join(',')}；首页仍含理发`;
@@ -801,25 +800,30 @@ async function main() {
     const text = await importBackupFile(fixedBackupPath, ['事项：1', '记录：2'], 'AC-03-1-导入预检.png');
     await closeSheet();
     await goHome();
-    const names = await page.locator('.item-name').allTextContents();
+    const names = await page.locator('.row-name').allTextContents();
     ensure(names.length === 1 && names[0] === '散步', `导入后事项应为散步，实际 ${names.join('、')}`);
     const counts = await readCounts();
     ensure(counts.items === 1 && counts.events === 2, `导入后计数异常：${JSON.stringify(counts)}`);
     return `预检=${text.replace(/\n/g, ' / ')}；IndexedDB=${JSON.stringify(counts)}`;
   });
 
-  await check('AC-03', '首页距今天数与最近间隔等于独立计算值', relEvidence('AC-03-2-固定数据首页.png'), async () => {
+  await check('AC-03', '首页距今天数与详情平均间隔等于独立计算值', relEvidence('AC-03-2-固定数据首页.png'), async () => {
     const item = await itemLocator('散步');
-    const elapsed = (await item.locator('.item-elapsed').innerText()).trim();
-    const gap = (await item.locator('.item-gap').innerText()).trim();
+    const elapsed = (await item.locator('.row-days').innerText()).trim();
     const expectedElapsedText = fixedElapsedDays === 0 ? '今天' : `${fixedElapsedDays} 天前`;
     ensure(elapsed === expectedElapsedText, `距今天数应为 ${fixedElapsedDays}（${expectedElapsedText}），实际「${elapsed}」`);
-    ensure(gap.includes(`${fixedGapDays} 天`), `最近两次间隔应为 ${fixedGapDays} 天，实际「${gap}」`);
     await capture('AC-03-2-固定数据首页.png');
-    return `今天=${today}；独立计算 2026-10-20 距今 ${fixedElapsedDays} 天；2026-10-01 与 2026-10-20 间隔 ${fixedGapDays} 天；界面 elapsed=${elapsed}, gap=${gap}`;
+    await openDetail('散步');
+    const miniStats = await page.locator('.detail .mini-stat').allTextContents();
+    ensure(
+      miniStats.some((text) => text.includes(`${fixedGapDays} 天`) && text.includes('约一次')),
+      `详情平均间隔应为 ${fixedGapDays} 天，实际 ${miniStats.join(' | ')}`,
+    );
+    await closeSheet();
+    return `今天=${today}；独立计算 2026-10-20 距今 ${fixedElapsedDays} 天；2026-10-01 与 2026-10-20 间隔 ${fixedGapDays} 天；界面 elapsed=${elapsed}；详情=${miniStats.join(' | ')}`;
   });
 
-  await check('AC-18', '首页一键记一次路径直达', relEvidence('AC-18-1-一键记一次.png'), async () => {
+  await check('AC-18', '首页「记一次」入口写入成功', relEvidence('AC-18-1-一键记一次.png'), async () => {
     await goHome();
     const before = await readCounts();
     ensure((await page.locator('.sheet-overlay').count()) === 0, '首页存在遮挡弹层');
@@ -827,7 +831,7 @@ async function main() {
     const after = await readCounts();
     ensure(after.events === before.events + 1, `一次点击后事件数未 +1：${before.events} -> ${after.events}`);
     ensure((await page.locator('.sheet-overlay').count()) === 0, '一键记一次过程中打开了详情弹层');
-    const elapsed = (await (await itemLocator('散步')).locator('.item-elapsed').innerText()).trim();
+    const elapsed = (await (await itemLocator('散步')).locator('.row-days').innerText()).trim();
     ensure(elapsed === '今天', `一键记录后 elapsed 应为今天，实际「${elapsed}」`);
     await capture('AC-18-1-一键记一次.png');
     return `一次点击：events ${before.events} -> ${after.events}；elapsed=${elapsed}；未打开详情`;
@@ -836,9 +840,9 @@ async function main() {
   await check('AC-07', '刷新后数据仍在（含记录后）', relEvidence('AC-07-1-刷新后.png'), async () => {
     await page.reload({ waitUntil: 'load' });
     await waitApp();
-    const names = await page.locator('.item-name').allTextContents();
+    const names = await page.locator('.row-name').allTextContents();
     ensure(names.includes('散步'), `刷新后事项丢失：${names.join('、')}`);
-    const elapsed = (await (await itemLocator('散步')).locator('.item-elapsed').innerText()).trim();
+    const elapsed = (await (await itemLocator('散步')).locator('.row-days').innerText()).trim();
     ensure(elapsed === '今天', `刷新后 elapsed 应为今天，实际「${elapsed}」`);
     await goHistory();
     const rows = await historyRows();
@@ -852,7 +856,7 @@ async function main() {
     await goHome();
     await page.locator('.search-input').fill('散');
     await page.waitForFunction(() => {
-      const names = [...document.querySelectorAll('.item-name')].map((node) => node.textContent);
+      const names = [...document.querySelectorAll('.row-name')].map((node) => node.textContent);
       return names.length === 1 && names[0] === '散步';
     }, null, { timeout: 5000 });
     await capture('AC-19-1-搜索.png');
@@ -865,10 +869,10 @@ async function main() {
 
   await check('AC-19', '清空恢复全集', relEvidence('AC-19-1-搜索.png'), async () => {
     await page.locator('.search-input').fill('');
-    await page.waitForFunction(() => document.querySelectorAll('.item-name').length === 2, null, {
+    await page.waitForFunction(() => document.querySelectorAll('.row-name').length === 2, null, {
       timeout: 5000,
     });
-    const names = await page.locator('.item-name').allTextContents();
+    const names = await page.locator('.row-name').allTextContents();
     ensure(names.length === 2 && names.includes('散步') && names.includes('擦窗'), `清空后列表异常：${names.join('、')}`);
     await capture('AC-19-1-搜索.png');
     return `清空后恢复 ${names.length} 项：${names.join('、')}`;
@@ -1058,17 +1062,17 @@ async function main() {
     return `超大与未来日期备份被拒（${errors.join('；')}），计数保持 ${JSON.stringify(after)}`;
   });
 
-  await check('AC-29', '备份再次恢复后事项/记录/间隔一致', relEvidence('AC-29-1-恢复后核对.png'), async () => {
+  await check('AC-29', '备份再次恢复后事项/记录/距今天数一致', relEvidence('AC-29-1-恢复后核对.png'), async () => {
     ensure(exportInfo, '缺少待恢复的备份文件');
     await closeAnyOverlay();
     await goHome();
     const before = await readCounts();
-    const beforeGaps = await page.evaluate(() =>
-      [...document.querySelectorAll('.item')].map(
-        (node) => `${node.querySelector('.item-name')?.textContent ?? ''}=${node.querySelector('.item-gap')?.textContent ?? ''}`,
+    const beforeRows = await page.evaluate(() =>
+      [...document.querySelectorAll('.home-row')].map(
+        (node) => `${node.querySelector('.row-name')?.textContent ?? ''}=${node.querySelector('.row-days')?.textContent ?? ''}`,
       ),
     );
-    ensure(beforeGaps.length === before.items, `首页事项卡数量 ${beforeGaps.length} 与 IndexedDB ${before.items} 不一致`);
+    ensure(beforeRows.length === before.items, `首页事项卡数量 ${beforeRows.length} 与 IndexedDB ${before.items} 不一致`);
     await goHistory();
     const beforeHistory = (await historyRows()).length;
     ensure(beforeHistory === before.events, `历史条数 ${beforeHistory} 与 IndexedDB ${before.events} 不一致`);
@@ -1094,20 +1098,20 @@ async function main() {
       after.items === before.items && after.events === before.events,
       `恢复同一备份后计数变化：${JSON.stringify(before)} -> ${JSON.stringify(after)}`,
     );
-    const afterGaps = await page.evaluate(() =>
-      [...document.querySelectorAll('.item')].map(
-        (node) => `${node.querySelector('.item-name')?.textContent ?? ''}=${node.querySelector('.item-gap')?.textContent ?? ''}`,
+    const afterRows = await page.evaluate(() =>
+      [...document.querySelectorAll('.home-row')].map(
+        (node) => `${node.querySelector('.row-name')?.textContent ?? ''}=${node.querySelector('.row-days')?.textContent ?? ''}`,
       ),
     );
     ensure(
-      JSON.stringify(afterGaps) === JSON.stringify(beforeGaps),
-      `恢复后间隔显示变化：${JSON.stringify(beforeGaps)} -> ${JSON.stringify(afterGaps)}`,
+      JSON.stringify(afterRows) === JSON.stringify(beforeRows),
+      `恢复后距今天数显示变化：${JSON.stringify(beforeRows)} -> ${JSON.stringify(afterRows)}`,
     );
     await capture('AC-29-1-恢复后核对.png');
     await goHistory();
     const afterHistory = (await historyRows()).length;
     ensure(afterHistory === beforeHistory, `恢复后历史条数变化：${beforeHistory} -> ${afterHistory}`);
-    return `确认文案=「${message}」；恢复前后 items=${after.items}, events=${after.events}, 历史=${afterHistory}，间隔显示一致`;
+    return `确认文案=「${message}」；恢复前后 items=${after.items}, events=${after.events}, 历史=${afterHistory}，距今天数显示一致`;
   });
 
   await check('AC-32', '备份入口与换机指引可见且不承诺永久保存', relEvidence('AC-32-1-换机指引.png'), async () => {
@@ -1137,7 +1141,7 @@ async function main() {
     await page.waitForFunction(() => !document.querySelector('.confirm-overlay'), null, { timeout: 5000 });
     await capture('AC-17-1-删除事项取消.png');
     await closeSheet();
-    const names = await page.locator('.item-name').allTextContents();
+    const names = await page.locator('.row-name').allTextContents();
     const after = await readCounts();
     ensure(names.includes('擦窗'), `取消删除后事项消失：${names.join('、')}`);
     ensure(after.items === before.items && after.events === before.events, `取消删除后计数变化：${JSON.stringify(before)} -> ${JSON.stringify(after)}`);
@@ -1180,14 +1184,14 @@ async function main() {
     await closeAnyOverlay();
     await goHome();
     const before = await readCounts();
-    const namesBefore = await page.locator('.item-name').allTextContents();
+    const namesBefore = await page.locator('.row-name').allTextContents();
     await openSettings();
     await chooseRadio('theme', 'LIGHT');
     await waitSetting('theme', 'LIGHT');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, { timeout: 5000 });
     await closeSheet();
     const afterLight = await readCounts();
-    const namesAfterLight = await page.locator('.item-name').allTextContents();
+    const namesAfterLight = await page.locator('.row-name').allTextContents();
     ensure(
       afterLight.items === before.items && afterLight.events === before.events,
       `切 LIGHT 后计数变化：${JSON.stringify(before)} -> ${JSON.stringify(afterLight)}`,
@@ -1200,7 +1204,7 @@ async function main() {
     await page.reload({ waitUntil: 'load' });
     await waitApp();
     const afterReload = await readCounts();
-    const namesAfterReload = await page.locator('.item-name').allTextContents();
+    const namesAfterReload = await page.locator('.row-name').allTextContents();
     ensure(
       afterReload.items === before.items && afterReload.events === before.events,
       `刷新后计数变化：${JSON.stringify(before)} -> ${JSON.stringify(afterReload)}`,
@@ -1216,7 +1220,7 @@ async function main() {
     }
     await closeSheet();
     const after = await readCounts();
-    const namesAfter = await page.locator('.item-name').allTextContents();
+    const namesAfter = await page.locator('.row-name').allTextContents();
     ensure(after.items === before.items && after.events === before.events, `切换后计数变化：${JSON.stringify(before)} -> ${JSON.stringify(after)}`);
     ensure(namesAfter.join(',') === namesBefore.join(','), `切换后事项变化：${namesBefore.join('、')} -> ${namesAfter.join('、')}`);
     await capture('AC-11-2-切换后记录.png');
@@ -1274,7 +1278,7 @@ async function main() {
       timeout: 8000,
     });
     const tabs = await page.locator('.tab-label').allTextContents();
-    ensure(tabs.includes('Home') && tabs.includes('History'), `英文底栏文案异常：${tabs.join('、')}`);
+    ensure(tabs.includes('Home') && tabs.includes('Stats') && tabs.includes('History'), `英文底栏文案异常：${tabs.join('、')}`);
     await capture('AC-10-1-英文.png');
     await page.reload({ waitUntil: 'load' });
     await waitApp();
@@ -1331,7 +1335,7 @@ async function main() {
     ensure(metrics.position === 'fixed', `底栏 position 应为 fixed，实际 ${metrics.position}`);
     ensure(Math.abs(metrics.rect.bottom - metrics.viewportHeight) <= 1.5, `滚动后底栏 bottom=${metrics.rect.bottom}，视口高=${metrics.viewportHeight}`);
     ensure(metrics.hitInside, '底栏中心点被其他元素遮挡');
-    const itemCount = await page.locator('.item').count();
+    const itemCount = await page.locator('.home-row').count();
     ensure(itemCount === 7, `滚动列表事项数应为 7，实际 ${itemCount}`);
     await capture('AC-12-1-底栏固定.png');
     return `事项=${itemCount}；scrollY=${metrics.scrollY}；tabbar bottom=${metrics.rect.bottom}, viewport=${metrics.viewportHeight}, position=${metrics.position}`;
@@ -1351,11 +1355,11 @@ async function main() {
         };
       }),
     );
-    ensure(tabs.length === 2, `底栏标签数应为 2，实际 ${tabs.length}`);
+    ensure(tabs.length === 3, `底栏标签数应为 3，实际 ${tabs.length}`);
     const selected = tabs.filter((tab) => tab.selected === 'true');
     const unselected = tabs.filter((tab) => tab.selected === 'false');
-    ensure(selected.length === 1 && unselected.length === 1, `aria-selected 异常：${JSON.stringify(tabs)}`);
-    ensure(selected[0].active && !unselected[0].active, 'is-active 与 aria-selected 不一致');
+    ensure(selected.length === 1 && unselected.length === 2, `aria-selected 异常：${JSON.stringify(tabs)}`);
+    ensure(selected[0].active && unselected.every((tab) => !tab.active), 'is-active 与 aria-selected 不一致');
     const visualDiff =
       selected[0].background !== unselected[0].background ||
       selected[0].color !== unselected[0].color ||
@@ -1388,7 +1392,7 @@ async function main() {
     const privacyTitle = await page.locator('.settings .section-title').filter({ hasText: '隐私说明' }).count();
     const privacyText = await page.locator('.settings .privacy-text').innerText();
     ensure(privacyTitle >= 1, '设置内未找到隐私说明标题');
-    ensure(privacyText.includes('数据只保存在本机浏览器'), `隐私说明内容异常：${privacyText}`);
+    ensure(privacyText.includes('数据默认只保存在本机浏览器') && privacyText.includes('IndexedDB') && privacyText.includes('不做自动同步'), `隐私说明内容异常：${privacyText}`);
     await capture('AC-13-1-设置隐私.png');
     await closeSheet();
     return `隐私说明可见：${privacyText}`;
@@ -1481,12 +1485,12 @@ async function main() {
       await capture('AC-21-1-离线失败.png');
       throw new Error(`离线重载失败：${error instanceof Error ? error.message : String(error)}${recentContext()}`);
     }
-    const names = await page.locator('.item-name').allTextContents();
+    const names = await page.locator('.row-name').allTextContents();
     ensure(names.includes('离线甲') && names.includes('离线乙'), `离线重载后事项异常：${names.join('、')}`);
-    const elapsedA = (await (await itemLocator('离线甲')).locator('.item-elapsed').innerText()).trim();
+    const elapsedA = (await (await itemLocator('离线甲')).locator('.row-days').innerText()).trim();
     ensure(elapsedA === '今天', `离线重载后离线甲 elapsed 应为今天，实际「${elapsedA}」`);
     const expectedB = calendarDaysBetween('2026-10-01', today);
-    const elapsedB = (await (await itemLocator('离线乙')).locator('.item-elapsed').innerText()).trim();
+    const elapsedB = (await (await itemLocator('离线乙')).locator('.row-days').innerText()).trim();
     ensure(elapsedB === `${expectedB} 天前`, `离线乙 elapsed 应为 ${expectedB} 天前，实际「${elapsedB}」`);
     await capture('AC-21-1-离线首页.png');
     return `离线重载成功；事项=${names.join('、')}；离线甲=${elapsedA}；离线乙=${elapsedB}`;
@@ -1498,7 +1502,7 @@ async function main() {
     const after = await readCounts();
     await capture('AC-21-2-离线记录.png');
     ensure(after.events === before.events + 1, `离线记录后事件数未 +1：${before.events} -> ${after.events}`);
-    const elapsed = (await (await itemLocator('离线乙')).locator('.item-elapsed').innerText()).trim();
+    const elapsed = (await (await itemLocator('离线乙')).locator('.row-days').innerText()).trim();
     ensure(elapsed === '今天', `离线记录后离线乙 elapsed 应为今天，实际「${elapsed}」`);
     return `离线记录：events ${before.events} -> ${after.events}；离线乙 elapsed=${elapsed}`;
   });
@@ -1509,9 +1513,9 @@ async function main() {
     await waitApp();
     const counts = await readCounts();
     ensure(counts.items === 2 && counts.events === 4, `恢复网络后计数异常：${JSON.stringify(counts)}`);
-    const names = await page.locator('.item-name').allTextContents();
+    const names = await page.locator('.row-name').allTextContents();
     ensure(names.includes('离线甲') && names.includes('离线乙'), `恢复网络后事项异常：${names.join('、')}`);
-    const elapsed = (await (await itemLocator('离线乙')).locator('.item-elapsed').innerText()).trim();
+    const elapsed = (await (await itemLocator('离线乙')).locator('.row-days').innerText()).trim();
     ensure(elapsed === '今天', `恢复网络后离线乙 elapsed 应为今天，实际「${elapsed}」`);
     await capture('AC-21-3-恢复网络.png');
     return `恢复网络：items=${counts.items}, events=${counts.events}；离线乙=${elapsed}`;

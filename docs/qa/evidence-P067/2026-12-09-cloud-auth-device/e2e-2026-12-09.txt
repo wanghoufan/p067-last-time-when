@@ -1,0 +1,7 @@
+
+> whenlast@0.3.1 qa:e2e
+> node scripts/e2e-qa.mjs
+
+
+BUILD PASS
+PASS 48 / FAIL 0
