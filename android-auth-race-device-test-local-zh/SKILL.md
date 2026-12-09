@@ -16,7 +16,7 @@ description: "P067 云端认证/会话持久化/云端备份改动前后的真�
 ## 适用范围
 
 - 项目：`067-ing-上次啥时候`，包名 `com.wanghoufan.whenlast`。
-- 设备：用户真实数据所在的 OPPO（本轮为 PLG110，serial `3B15CW00KND00000`）；换机时以实际 serial 为准。
+- 设备：用户真实数据所在的 OPPO（本轮为 PLG110，serial `<device-serial-redacted>`）；换机时以实际 serial 为准。
 - 不适用：纯 UI/样式改动；与认证、会话、云端备份无关的功能。
 
 ## 前置条件（缺一不开始）

@@ -1,5 +1,5 @@
 {
-  "device": {"serial": "3B15CW00KND00000", "model": "PLG110"},
+  "device": {"serial": "<device-serial-redacted>", "model": "PLG110"},
   "backups": {
     "pre_install": {
       "file": ".local/backup/whenlast-backup-20261209-074141.json",

@@ -2,7 +2,7 @@
   "date": "2026-12-09",
   "time_range": "13:31–14:22 CST",
   "device": {
-    "serial": "3B15CW00KND00000",
+    "serial": "<device-serial-redacted>",
     "model": "PLG110 (OPPO Find X9 Pro)",
     "note": "用户真实数据所在设备；全程只做 adb install -r，未卸载"
   },
@@ -18,7 +18,7 @@
   "session": {
     "storage_key": "whenlast.cloud.session",
     "version": 2,
-    "userId": "2120515059449012226",
+    "userId": "<cloud-user-id-redacted>",
     "username": "登录后为空，刷新后回填为 userId",
     "access_token_len_initial": 1276,
     "access_token_len_after_refresh": 1198,
@@ -52,7 +52,7 @@
     "A3_存储受限提示": {
       "status": "PASS",
       "method": "Page.addScriptToEvaluateOnNewDocument 注入：Storage.prototype.setItem 对 whenlast.cloud.session 抛 QuotaExceededError（模拟隐私模式/配额受限）→ 重载 → 用真实表单登录",
-      "observed": "登录成功，设置页显示「已登录：2120515059449012226」并出现提示「登录成功，但本机存储不可用：关闭页面后需要重新登录。」；localStorage.getItem(session)=null；重载后不再显示已登录、回到账号/密码表单",
+      "observed": "登录成功，设置页显示「已登录：<cloud-user-id-redacted>」并出现提示「登录成功，但本机存储不可用：关闭页面后需要重新登录。」；localStorage.getItem(session)=null；重载后不再显示已登录、回到账号/密码表单",
       "evidence": [
         "cdp 输出（2026-12-09 14:13）"
       ]
@@ -91,7 +91,7 @@
   "final_state": {
     "installed": "正式包已装回（sha256 34551e5b…，versionCode 7 / 0.3.1，lastUpdateTime 2026-12-09 14:20:30）",
     "debug_flag": "android/app/src/main/assets/capacitor.config.json 已从 .local/build-qa/capacitor.config.json.bak 还原，webContentsDebuggingEnabled 计数 0",
-    "logged_in": "是（设置页显示 已登录：2120515059449012226）",
+    "logged_in": "是（设置页显示 已登录：<cloud-user-id-redacted>）",
     "data_intact": "是（19 事项 / 38 条记录）",
     "installed_apk_sha256_from_device": "34551e5b348f9b237e67bd5067a6000a2f13e8fe98726114ab46a3e69b707fea",
     "matches_clean_release": true

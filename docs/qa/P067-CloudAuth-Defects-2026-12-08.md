@@ -113,7 +113,7 @@
 - `username` 缺失时用 `userId` 兜底，升级不会让已登录用户掉一次登录。
 - 证据：`cloudAuth.test.ts`「旧格式会话直接可用，并重写为 v2（不掉登录）」。
 
-### 真机验收记录（2026-12-09，OPPO PLG110，`3B15CW00KND00000`）
+### 真机验收记录（2026-12-09，OPPO PLG110，`<device-serial-redacted>`）
 
 > 证据：`docs/qa/evidence-P067/2026-12-09-cloud-auth-device/device-acceptance.json`；截图同目录 `20`–`24`。
 
