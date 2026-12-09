@@ -10,7 +10,8 @@
     "buildRecord": "/Users/zzymima0000/Developer/coding/1.Active/067-ing-上次啥时候/android/app/build/outputs/apk/release/app-release.apk.build-record.json",
     "sessionId": "br-20261209131358-d07b85",
     "dirtyBefore": false,
-    "dirtyAfter": false
+    "dirtyAfter": false,
+    "buildRecordArchived": "build-record-0.3.1-7.json"
   },
   "tests": {
     "command": "npm test",

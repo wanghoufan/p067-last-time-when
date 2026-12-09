@@ -1,0 +1,32 @@
+{
+  "schema": "orca-build-record/1",
+  "session_id": "br-20261209131358-d07b85",
+  "project_root": "/Users/zzymima0000/Developer/coding/1.Active/067-ing-上次啥时候",
+  "git": {
+    "head": "21d40e42ba7749514ff5d84be3796cae784716f9",
+    "dirty_before": false,
+    "dirty_after": false,
+    "dirty_files_before": 0,
+    "untracked_before": 0
+  },
+  "build": {
+    "command": "cd android && ./gradlew assembleRelease",
+    "started_at": "2026-12-09T13:13:58.528Z",
+    "finished_at": "2026-12-09T13:14:38.983Z",
+    "exit_code": 0,
+    "host": "Mac-mini.local",
+    "node": "v22.23.2"
+  },
+  "artifact": {
+    "path": "/Users/zzymima0000/Developer/coding/1.Active/067-ing-上次啥时候/android/app/build/outputs/apk/release/app-release.apk",
+    "sha256": "30be796f1b5c687b4cb05a38fef3a02c9b72240520c6ccbe414dfcb1a5100b6c",
+    "size": 3421451
+  },
+  "android": {
+    "package": "com.wanghoufan.whenlast",
+    "versionName": "0.3.1",
+    "versionCode": 7,
+    "signature_type": "unknown"
+  },
+  "caveat": "本记录由本机构建包装脚本生成，属构建会话的可核验关联记录；不构成防篡改的密码学证明，也不保证可复现构建。"
+}
